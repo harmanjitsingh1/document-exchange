@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 registerSW({
   immediate: true,
-})
+});
 import {
   RouterProvider,
   Navigate,
@@ -29,6 +29,7 @@ import AdminRoutes from "@/context/AdminRoutes.jsx";
 import AuthRoute from "./context/AuthRoutes";
 import RequestsList from "./pages/admin/RequestsList";
 import AdminPanel from "./pages/admin/AdminPanel";
+import RequestDetail from "@/pages/admin/RequestDetail.jsx";
 
 const router = createBrowserRouter([
   {
@@ -77,6 +78,7 @@ const router = createBrowserRouter([
               { path: "requests", element: <RequestsList /> },
             ],
           },
+          { path: "request-detail/:id", element: <RequestDetail /> },
         ],
       },
 

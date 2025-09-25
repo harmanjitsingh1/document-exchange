@@ -46,7 +46,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex items-center justify-center px-4 py-6">
+    <main className="flex items-center justify-center py-8">
       <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-md">
         {/* Header */}
         <div className="text-center mb-5">

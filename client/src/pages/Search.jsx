@@ -20,7 +20,7 @@ function SearchPage() {
 
   return (
     <>
-      <main className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 pb-20">
+      <main className="flex-1 overflow-y-auto py-4 sm:px-6 pb-20">
         {/* Search Section */}
         <section className="mb-8">
           <h2 className="mb-3 text-lg font-semibold text-gray-800">

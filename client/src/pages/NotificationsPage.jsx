@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchNotificationsThunk } from "@/store/thunks/notification.thunk";
@@ -18,13 +18,32 @@ export default function Notifications() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { notifications, loading } = useSelector(
-    (state) => state.notifications
-  );
+  const { notifications, loadingInitial, loadingMore, page, hasMore } =
+    useSelector((state) => state.notifications);
 
+  const observer = useRef();
+
+  // fetch first page
   useEffect(() => {
-    dispatch(fetchNotificationsThunk());
+    dispatch(fetchNotificationsThunk({ page: 1 }));
   }, [dispatch]);
+
+  // infinite scroll observer
+  const lastNotiRef = useCallback(
+    (node) => {
+      if (loadingMore) return;
+      if (observer.current) observer.current.disconnect();
+
+      observer.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          dispatch(fetchNotificationsThunk({ page: page + 1 }));
+        }
+      });
+
+      if (node) observer.current.observe(node);
+    },
+    [loadingMore, hasMore, page, dispatch]
+  );
 
   const goBack = () => {
     if (window.history.state && window.history.state.idx > 0) {
@@ -55,8 +74,8 @@ export default function Notifications() {
 
       {/* Notifications List */}
       <main className="py-14">
-        {loading ? (
-          // Skeleton loader while loading
+        {loadingInitial && page === 1 ? (
+          // Skeleton loader while first loading
           <div className="space-y-3 p-4">
             {[...Array(4)].map((_, index) => (
               <div
@@ -74,38 +93,95 @@ export default function Notifications() {
           </div>
         ) : notifications && notifications.length > 0 ? (
           <div className="space-y-3 p-4 w-full">
-            {notifications.map((noti) => (
-              <div
-                key={noti._id}
-                onClick={() =>
-                  openRequestDetail(noti.request?._id, noti.roleFor)
-                }
-                className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
-              >
-                {/* Icon */}
-                <div className="flex-shrink-0">
-                  <RequestIcon type={noti.type} status={noti.status} />
-                </div>
+            {notifications.map((noti, idx) => {
+              // last element → attach observer
+              if (idx === notifications.length - 1) {
+                return (
+                  <div
+                    ref={lastNotiRef}
+                    key={noti._id}
+                    onClick={() =>
+                      openRequestDetail(noti.request?._id, noti.roleFor)
+                    }
+                    className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
+                  >
+                    {/* Icon */}
+                    <div className="flex-shrink-0">
+                      <RequestIcon type={noti.type} status={noti.status} />
+                    </div>
 
-                {/* Content */}
-                <div className="flex flex-col flex-1">
-                  <h3 className="text-sm font-semibold text-gray-800">
-                    {noti.type === "account" && "New user request."}
-                    {noti.type === "upload" && "Uploaded Request."}
-                    {noti.type === "download" && "Download request."}
-                  </h3>
-                  <p className="text-sm text-gray-600">{noti.message}</p>
-                  <span className="text-xs text-gray-400 mt-1">
-                    {new Date(noti.createdAt).toLocaleString()}
-                  </span>
-                </div>
+                    {/* Content */}
+                    <div className="flex flex-col flex-1">
+                      <h3 className="text-sm font-semibold text-gray-800">
+                        {noti.type === "account" && "New user request."}
+                        {noti.type === "upload" && "Uploaded Request."}
+                        {noti.type === "download" && "Download request."}
+                      </h3>
+                      <p className="text-sm text-gray-600">{noti.message}</p>
+                      <span className="text-xs text-gray-400 mt-1">
+                        {new Date(noti.createdAt).toLocaleString()}
+                      </span>
+                    </div>
 
-                {/* Status Badge */}
-                <div>
-                  <StatusBadge status={noti.request?.status} />
-                </div>
-              </div>
-            ))}
+                    {/* Status Badge */}
+                    <div>
+                      <StatusBadge status={noti.request?.status} />
+                    </div>
+                  </div>
+                );
+              } else {
+                return (
+                  <div
+                    key={noti._id}
+                    onClick={() =>
+                      openRequestDetail(noti.request?._id, noti.roleFor)
+                    }
+                    className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
+                  >
+                    {/* Icon */}
+                    <div className="flex-shrink-0">
+                      <RequestIcon type={noti.type} status={noti.status} />
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex flex-col flex-1">
+                      <h3 className="text-sm font-semibold text-gray-800">
+                        {noti.type === "account" && "New user request."}
+                        {noti.type === "upload" && "Uploaded Request."}
+                        {noti.type === "download" && "Download request."}
+                      </h3>
+                      <p className="text-sm text-gray-600">{noti.message}</p>
+                      <span className="text-xs text-gray-400 mt-1">
+                        {new Date(noti.createdAt).toLocaleString([], {
+                          year: "numeric",
+                          month: "numeric",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        })}
+                      </span>
+                    </div>
+
+                    {/* Status Badge */}
+                    <div>
+                      <StatusBadge status={noti.request?.status} />
+                    </div>
+                  </div>
+                );
+              }
+            })}
+
+            {/* Loader for next pages */}
+            {loadingMore && page > 1 && (
+              <p className="text-center py-4 text-gray-500">Loading more...</p>
+            )}
+
+            {!hasMore && (
+              <p className="text-center py-4 text-gray-400 text-sm">
+                No more notifications
+              </p>
+            )}
           </div>
         ) : (
           <div className="flex items-center justify-center h-[60vh] text-gray-500 text-center px-4">
@@ -147,7 +223,7 @@ function StatusBadge({ status }) {
     <Badge
       className={`capitalize px-3 py-1 rounded-full border text-xs font-medium ${statusConfig[status]}`}
     >
-      {status} 
+      {status}
     </Badge>
   );
 }

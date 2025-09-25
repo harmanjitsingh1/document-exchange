@@ -31,18 +31,6 @@ function NavBar() {
         <span className="text-sm font-medium">Search</span>
       </NavLink>
 
-      <NavLink
-        to="/app/profile"
-        className={({ isActive }) =>
-          `flex items-center gap-1 hover:text-gray-200 transition p-2 rounded-lg ${
-            isActive ? "text-white font-bold bg-[#333333c6]" : "text-gray-400"
-          }`
-        }
-      >
-        <User className="w-5 h-5" />
-        <span className="text-sm font-medium">Profile</span>
-      </NavLink>
-
       {userRole === "admin" && (
         <NavLink
           to="/admin"
@@ -56,6 +44,18 @@ function NavBar() {
           <span className="text-sm font-medium">Admin</span>
         </NavLink>
       )}
+
+      <NavLink
+        to="/app/profile"
+        className={({ isActive }) =>
+          `flex items-center gap-1 hover:text-gray-200 transition p-2 rounded-lg ${
+            isActive ? "text-white font-bold bg-[#333333c6]" : "text-gray-400"
+          }`
+        }
+      >
+        <User className="w-5 h-5" />
+        <span className="text-sm font-medium">Profile</span>
+      </NavLink>
     </nav>
   );
 }

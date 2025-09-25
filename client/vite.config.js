@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'xCHnG',
         short_name: 'xCHnG',
         description: 'POC App for Document Exchange',
-        theme_color: '#0b74de',
+        theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'standalone',
         scope: '/',
@@ -24,7 +24,7 @@ export default defineConfig({
         icons: [
           {
             src: '/icons/icon-64.png',
-            sizes: '192x192',
+            sizes: '64x64',
             type: 'image/png'
           },
           {

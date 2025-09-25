@@ -3,8 +3,11 @@ import { fetchNotificationsThunk } from "../thunks/notification.thunk";
 
 const initialState = {
   notifications: [],
-  loading: false,
+  loadingInitial: false,
+  loadingMore: false,
   error: null,
+  page: 1,
+  hasMore: true,
 };
 
 const notificationSlice = createSlice({
@@ -18,17 +21,32 @@ const notificationSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      // Fetch
-      .addCase(fetchNotificationsThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+      .addCase(fetchNotificationsThunk.pending, (state, action) => {
+        if (action.meta.arg.page === 1) {
+          state.loadingInitial = true;
+        } else {
+          state.loadingMore = true;
+        }
       })
       .addCase(fetchNotificationsThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.notifications = action.payload;
+        state.loadingInitial = false;
+        state.loadingMore = false;
+
+        if (action.payload.pagination.page > 1) {
+          state.notifications = [
+            ...state.notifications,
+            ...action.payload.data,
+          ];
+        } else {
+          state.notifications = action.payload.data;
+        }
+
+        state.page = action.payload.pagination.page;
+        state.hasMore = action.payload.pagination.hasMore;
       })
       .addCase(fetchNotificationsThunk.rejected, (state, action) => {
-        state.loading = false;
+        state.loadingInitial = false;
+        state.loadingMore = false;
         state.error = action.payload;
       });
   },

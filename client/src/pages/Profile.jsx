@@ -32,11 +32,22 @@ function Profile() {
 
   return (
     <>
-      <main className="flex-1 overflow-y-auto px-2 md:px-4 py-6 pb-20">
+      <main className="flex-1 overflow-y-auto md:px-4 py-6 pb-20">
         {/* Profile Header */}
         <section className="mb-8">
-          <div className="rounded-xl bg-white p-6 shadow-md flex items-center gap-4">
-            <div className="h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold text-gray-600">
+          <div
+            className={`rounded-xl p-6 shadow-md flex items-center gap-4 ${
+              userProfile.role === "admin"
+                ? "bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50"
+                : "bg-gray-50 "
+            }`}
+          >
+            {/*  */}
+            <div
+              className={`h-16 w-16 rounded-full  flex items-center justify-center text-3xl font-bold text-gray-600 ${
+                userProfile.role === "admin" ? "bg-[#ffffffba]" : "bg-gray-100"
+              }`}
+            >
               {userProfile.username?.charAt(0).toUpperCase()}
             </div>
             <div>

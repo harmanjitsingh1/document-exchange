@@ -15,7 +15,7 @@ export const Tabs = () => {
           }`
         }
       >
-        <Home size={24} />
+        <Home size={26} />
         <span className="text-xs mt-1">Home</span>
       </NavLink>
 
@@ -27,20 +27,8 @@ export const Tabs = () => {
           }`
         }
       >
-        <Search size={24} />
+        <Search size={26} />
         <span className="text-xs mt-1">Search</span>
-      </NavLink>
-
-      <NavLink
-        to="/app/profile"
-        className={({ isActive }) =>
-          `flex flex-col items-center w-25 h-full py-3 border-b-2 border-transparent transition-all ${
-            isActive ? "text-white border-b-2 border-white " : "text-gray-400"
-          }`
-        }
-      >
-        <User size={24} />
-        <span className="text-xs mt-1">Profile</span>
       </NavLink>
 
       {userRole === "admin" && (
@@ -52,10 +40,22 @@ export const Tabs = () => {
             }`
           }
         >
-          <UserCog size={24} />
+          <UserCog size={26} />
           <span className="text-xs mt-1">Admin</span>
         </NavLink>
       )}
+      
+      <NavLink
+        to="/app/profile"
+        className={({ isActive }) =>
+          `flex flex-col items-center w-25 h-full py-3 border-b-2 border-transparent transition-all ${
+            isActive ? "text-white border-b-2 border-white " : "text-gray-400"
+          }`
+        }
+      >
+        <User size={26} />
+        <span className="text-xs mt-1">Profile</span>
+      </NavLink>
     </div>
   );
 };
