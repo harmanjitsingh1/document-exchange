@@ -1,9 +1,6 @@
 import "./index.css";
+import React from "react";
 import ReactDOM from "react-dom/client";
-import { registerSW } from "virtual:pwa-register";
-registerSW({
-  immediate: true,
-});
 import {
   RouterProvider,
   Navigate,
@@ -23,13 +20,13 @@ import Profile from "@/pages/Profile.jsx";
 import Notifications from "@/pages/NotificationsPage.jsx";
 import NotFound from "@/pages/NotFound.jsx";
 import PendingApproval from "@/pages/PendingApproval.jsx";
+import RequestDetail from "@/pages/admin/RequestDetail.jsx";
 import ProtectedRoute from "@/context/ProtectedRoute.jsx";
 import PublicRoute from "@/context/PublicRoute.jsx";
 import AdminRoutes from "@/context/AdminRoutes.jsx";
-import AuthRoute from "./context/AuthRoutes";
 import RequestsList from "./pages/admin/RequestsList";
+import AuthRoute from "./context/AuthRoutes";
 import AdminPanel from "./pages/admin/AdminPanel";
-import RequestDetail from "@/pages/admin/RequestDetail.jsx";
 
 const router = createBrowserRouter([
   {
