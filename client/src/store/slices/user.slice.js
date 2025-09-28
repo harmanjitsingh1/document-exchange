@@ -18,7 +18,6 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action) => {
-      console.log(action.payload)
       state.userProfile = action.payload;
       state.isAuthorized = !!action.payload;
     },

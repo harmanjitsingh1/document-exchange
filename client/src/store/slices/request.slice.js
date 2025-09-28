@@ -79,17 +79,6 @@ const requestSlice = createSlice({
         state.error = null;
       })
       .addCase(approveRequestThunk.fulfilled, (state, action) => {
-        // const request = action.payload.data?.request;
-        // console.log(request)
-        // if (!request?._id) return;
-
-        // state.requests = state.requests.map((req) =>
-        //   req._id === request._id ? request : req
-        // );
-
-        // if (state.requestDetail && state.requestDetail._id === request._id) {
-        //   state.requestDetail = request;
-        // }
         state.buttonLoading = false;
       })
       .addCase(approveRequestThunk.rejected, (state, action) => {
@@ -103,16 +92,6 @@ const requestSlice = createSlice({
         state.error = null;
       })
       .addCase(rejectRequestThunk.fulfilled, (state, action) => {
-        // const request = action.payload.data?.request;
-        // if (!request?._id) return;
-
-        // state.requests = state.requests.map((req) =>
-        //   req._id === request._id ? request : req
-        // );
-
-        // if (state.requestDetail && state.requestDetail._id === request._id) {
-        //   state.requestDetail = request;
-        // }
         state.buttonLoading = false;
       })
       .addCase(rejectRequestThunk.rejected, (state, action) => {

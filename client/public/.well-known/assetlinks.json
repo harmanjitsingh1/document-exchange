@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.xchng.app",
-      "sha256_cert_fingerprints": [""]
+      "sha256_cert_fingerprints": ["68:86:81:48:AD:6E:B4:BE:0E:A4:24:3B:A4:6E:6C:9A:C0:89:E7:CE:10:98:04:8E:DD:BA:DF:E7:BF:99:17:F5"]
     }
   }
 ]

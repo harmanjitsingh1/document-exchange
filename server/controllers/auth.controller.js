@@ -180,7 +180,6 @@ export const login = async (req, res) => {
 
 // LOGOUT
 export const logout = (req, res) => {
-  // console.log(req.cookies);
   res
     .clearCookie("token", {
       httpOnly: true,
