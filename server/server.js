@@ -1,12 +1,12 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { app, httpServer } from "./socket/socket.js";
 import { connectToDB } from "./db/connection1.db.js";
 import authRoute from "./routes/auth.routes.js";
 import requestRoute from "./routes/request.routes.js";
 import notificationRoute from "./routes/notification.routes.js";
-
+import adminRoute from "./routes/admin.routes.js";
+import { app, httpServer } from "./socket/socket.js";
 
 const PORT = process.env.PORT;
 
@@ -45,6 +45,12 @@ app.use("/api/v1/requests", requestRoute);
 // Notifications Routes
 app.use("/api/v1/notifications", notificationRoute);
 
+// Admin Routes
+app.use("/api/v1/admin", adminRoute);
+
+app.get("/", (req, res) => {
+  res.status(200).send("Backend is running....");
+});
 
 process.on("uncaughtException", (error) => {
   console.error("Uncaught Exceprion");
