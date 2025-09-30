@@ -54,7 +54,7 @@ function Profile() {
               <h2 className="text-xl font-semibold text-gray-900">
                 {userProfile.username}
               </h2>
-              <p className="text-gray-600">{userProfile.email}</p>
+              {userProfile.email && <p className="text-gray-600">{userProfile.email}</p>}
               <p className="text-sm text-gray-500">
                 Role: {userProfile.role === "admin" ? "Admin" : "User"}
               </p>

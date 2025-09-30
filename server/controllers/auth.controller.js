@@ -8,7 +8,7 @@ export const signup = async (req, res) => {
   try {
     const { username, email, phone, locality, password } = req.body;
 
-    if (!username || !email || !phone || !locality || !password) {
+    if (!username || !phone || !locality || !password) {
       return res
         .status(400)
         .json({ success: false, message: "All fields are required." });
@@ -21,7 +21,7 @@ export const signup = async (req, res) => {
       });
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res
         .status(400)
         .json({ success: false, message: "Invalid email format." });
@@ -180,6 +180,7 @@ export const login = async (req, res) => {
 
 // LOGOUT
 export const logout = (req, res) => {
+  // console.log(req.cookies);
   res
     .clearCookie("token", {
       httpOnly: true,

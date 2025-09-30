@@ -33,12 +33,9 @@ export default function Register() {
     const errors = {};
 
     if (!username) errors.username = "Username is required";
-    if (!email) {
-      errors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errors.email = "Invalid email address";
     }
-
     if (!phone) {
       errors.phone = "Phone number is required";
     } else if (!/^\d{10}$/.test(phone)) {
@@ -120,7 +117,7 @@ export default function Register() {
           </div>
 
           <div className="flex flex-col">
-            <Label className="text-sm text-gray-800 mb-1 px-2">Email</Label>
+            <Label className="text-sm text-gray-800 mb-1 px-2">Email (Optional)</Label>
             <Input
               type="email"
               placeholder="Enter your email address"
@@ -129,7 +126,6 @@ export default function Register() {
               value={formData.email}
               onChange={handleChange}
               className="w-full !px-4 !py-5 !text-lg rounded-lg border-2 focus:border-2 !focus-visible:outline-none focus-visible:ring-0"
-              required
             />
           </div>
 
