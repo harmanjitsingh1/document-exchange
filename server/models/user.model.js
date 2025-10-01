@@ -22,9 +22,9 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       lowercase: true,
-      // required: true,
       trim: true,
-      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      // required: true,
+      // match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       // unique: [true, "Email address already exists."],
     },
     locality: {

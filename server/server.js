@@ -2,11 +2,12 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { connectToDB } from "./db/connection1.db.js";
+import { app, httpServer } from "./socket/socket.js";
 import authRoute from "./routes/auth.routes.js";
 import requestRoute from "./routes/request.routes.js";
 import notificationRoute from "./routes/notification.routes.js";
 import adminRoute from "./routes/admin.routes.js";
-import { app, httpServer } from "./socket/socket.js";
+import fileRoute from "./routes/file.routes.js";
 
 const PORT = process.env.PORT;
 
@@ -23,10 +24,7 @@ const corsOptions = {
     }
   },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization",
-  ],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 };
 
@@ -47,6 +45,9 @@ app.use("/api/v1/notifications", notificationRoute);
 
 // Admin Routes
 app.use("/api/v1/admin", adminRoute);
+
+// File Routes
+app.use("/api/v1/file", fileRoute);
 
 app.get("/", (req, res) => {
   res.status(200).send("Backend is running....");
