@@ -45,7 +45,7 @@ export const signup = async (req, res) => {
         .status(400)
         .json({ success: false, message: "Username already exists." });
     }
-    if (await User.findOne({ email })) {
+    if (email && await User.findOne({ email })) {
       return res
         .status(400)
         .json({ success: false, message: "Email already exists." });
