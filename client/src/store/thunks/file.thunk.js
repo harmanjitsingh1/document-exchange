@@ -51,7 +51,9 @@ export const fetchDownloadUrlThunk = createAsyncThunk(
   "file/fetchDownloadUrl",
   async (fileKey) => {
     try {
-      const res = await API.get("/file/get-download-url", fileKey);
+      const res = await API.get("/file/get-download-url", {
+        params: { fileKey },
+      });
       return res.data.url;
     } catch (error) {
       return rejectWithValue({
@@ -64,36 +66,71 @@ export const fetchDownloadUrlThunk = createAsyncThunk(
   }
 );
 
+// export const searchFilesThunk = createAsyncThunk(
+//   "file/searchFiles",
+//   async (query) => {
+//     try {
+//       const res = await API.get("/file/search", { params: { query } });
+//       return res.data.files;
+//     } catch (error) {
+//       return rejectWithValue({
+//         message: error.message,
+//         code: error.code,
+//         response: error.response?.data,
+//         status: error.response?.status,
+//       });
+//     }
+//   }
+// );
+
+
+
+// export const getAllFilesThunk = createAsyncThunk(
+//   "file/getAllFiles",
+//   async ({ page = 1, limit = 10 }, { rejectWithValues }) => {
+//     try {
+//       const { data } = await API.get(`/file?page=${page}&limit=${limit}`, {
+//         withCredentials: true,
+//       });
+//       return data;
+//     } catch (err) {
+//       return rejectWithValues(
+//         err.response?.data?.message || "Failed to fetch notifications"
+//       );
+//     }
+//   }
+// );
+
+
+
 export const searchFilesThunk = createAsyncThunk(
   "file/searchFiles",
-  async (query) => {
+  async ({ query, page = 1, limit = 12 }, { rejectWithValue }) => {
     try {
-      const res = await API.get("/file/search", query);
-      console.log(res);
-      return res.data.files;
-    } catch (error) {
-      return rejectWithValue({
-        message: error.message,
-        code: error.code,
-        response: error.response?.data,
-        status: error.response?.status,
+      const { data } = await API.get("/file/search", {
+        params: { query, page, limit },
       });
+      return { ...data, query };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data || { message: "Search failed" }
+      );
     }
   }
 );
 
 export const getAllFilesThunk = createAsyncThunk(
   "file/getAllFiles",
-  async ({ page = 1, limit = 10 }, { rejectWithValues }) => {
+  async ({ page = 1, limit = 12 }, { rejectWithValue }) => {
     try {
-      const { data } = await API.get(`/files?page=${page}&limit=${limit}`, {
+      const { data } = await API.get("/file", {
+        params: { page, limit },
         withCredentials: true,
       });
-      console.log(data);
       return data;
     } catch (err) {
-      return rejectWithValues(
-        err.response?.data?.message || "Failed to fetch notifications"
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to fetch files"
       );
     }
   }
