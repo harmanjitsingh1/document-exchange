@@ -9,7 +9,7 @@ export const fetchUploadUrlThunk = createAsyncThunk(
         fileName,
         fileType,
       });
-      return res.data; // { uploadUrl, fileKey }
+      return res.data;
     } catch (error) {
       return rejectWithValue({
         message: error.message,
@@ -65,43 +65,6 @@ export const fetchDownloadUrlThunk = createAsyncThunk(
     }
   }
 );
-
-// export const searchFilesThunk = createAsyncThunk(
-//   "file/searchFiles",
-//   async (query) => {
-//     try {
-//       const res = await API.get("/file/search", { params: { query } });
-//       return res.data.files;
-//     } catch (error) {
-//       return rejectWithValue({
-//         message: error.message,
-//         code: error.code,
-//         response: error.response?.data,
-//         status: error.response?.status,
-//       });
-//     }
-//   }
-// );
-
-
-
-// export const getAllFilesThunk = createAsyncThunk(
-//   "file/getAllFiles",
-//   async ({ page = 1, limit = 10 }, { rejectWithValues }) => {
-//     try {
-//       const { data } = await API.get(`/file?page=${page}&limit=${limit}`, {
-//         withCredentials: true,
-//       });
-//       return data;
-//     } catch (err) {
-//       return rejectWithValues(
-//         err.response?.data?.message || "Failed to fetch notifications"
-//       );
-//     }
-//   }
-// );
-
-
 
 export const searchFilesThunk = createAsyncThunk(
   "file/searchFiles",

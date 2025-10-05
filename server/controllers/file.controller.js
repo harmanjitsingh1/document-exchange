@@ -79,60 +79,6 @@ export const getDownloadUrl = async (req, res) => {
   }
 };
 
-// export const searchFiles = async (req, res) => {
-//   try {
-//     const { query } = req.query;
-//     if (!query || query.trim() === "") {
-//       return res.json({ files: [] });
-//     }
-
-//     const searchRegex = new RegExp(query, "i");
-
-//     const files = await File.find({
-//       $or: [
-//         { originalName: searchRegex },
-//         { fileType: searchRegex },
-//         { tags: searchRegex },
-//       ],
-//     }).populate("uploadedBy", "username email");
-
-//     res.json({ files });
-//   } catch (error) {
-//     console.error("Search error:", error);
-//     res.status(500).json({ message: "Error searching files" });
-//   }
-// };
-
-// export const getAllFiles = async (req, res) => {
-//   try {
-//     const { page = 1, limit = 10 } = req.query;
-//     const skip = (page - 1) * limit;
-
-//     const files = await File.find({})
-//       .populate("uploadedBy", "username email")
-//       .sort({ createdAt: -1 })
-//       .skip(skip)
-//       .limit(parseInt(limit));
-
-//     const total = await File.countDocuments({});
-
-//     res.status(200).json({
-//       success: true,
-//       data: files,
-//       pagination: {
-//         total,
-//         page: parseInt(page),
-//         limit: parseInt(limit),
-//         hasMore: skip + files.length < total,
-//       },
-//     });
-//   } catch (err) {
-//     res.status(500).json({ success: false, message: err.message });
-//   }
-// };
-
-// controllers/file.controller.js
-
 
 export const getAllFiles = async (req, res) => {
   try {

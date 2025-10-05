@@ -17,6 +17,11 @@ const fileSchema = new mongoose.Schema({
   fileType: {
     type: String,
   },
+  // status: {
+  //   type: String,
+  //   enum: ["approved", "pending", "rejected"],
+  //   default: "pending",
+  // },
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
@@ -36,7 +41,5 @@ const fileSchema = new mongoose.Schema({
   },
 });
 
-
 const File = mongoose.model("File", fileSchema);
 export default File;
-

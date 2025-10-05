@@ -3,7 +3,10 @@ import { UploadCloud, Upload, X } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchUploadUrlThunk, saveFileMetadataThunk } from "@/store/thunks/file.thunk.js";
+import {
+  fetchUploadUrlThunk,
+  saveFileMetadataThunk,
+} from "@/store/thunks/file.thunk.js";
 
 export default function UploadForm({ onUploaded }) {
   const [file, setFile] = useState(null);
@@ -20,9 +23,9 @@ export default function UploadForm({ onUploaded }) {
     "application/msword",
     "application/vnd.ms-powerpoint",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "text/plain",
+    "text/csv",
     "image/jpeg",
     "image/jpg",
     "image/png",
