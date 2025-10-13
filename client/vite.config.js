@@ -18,8 +18,10 @@ export default defineConfig({
         theme_color: "#171717",
         background_color: "#ffffff",
         display: "standalone",
+        id: "/",
         scope: "/",
         start_url: "/",
+        handle_links: "preferred",
         icons: [
           {
             src: "/icons/icon-64.png",
