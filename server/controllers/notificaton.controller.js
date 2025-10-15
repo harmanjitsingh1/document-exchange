@@ -6,12 +6,21 @@ export const getNotifications = async (req, res) => {
     const skip = (page - 1) * limit;
 
     let query =
-      req.user.role === "admin"
-        ? { roleFor: "admin" }
-        : { user: req.user._id, roleFor: "user" };
+      req.user.role === "user"
+        ? { user: req.user._id, roleFor: "user" }
+        : { $or: [{ roleFor: "admin" }, { user: req.user._id }] };
+
+    if (req.user?.approvedAt){
+      query.createdAt = { $gte: req.user?.approvedAt }
+    } else {
+      query.createdAt = { $gte: req.user?.updatedAt }
+    }
 
     const notifications = await Notification.find(query)
-      .populate("request")
+      .populate({
+        path: "request",
+        populate: [{ path: "file" }],
+      })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));

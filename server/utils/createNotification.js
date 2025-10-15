@@ -21,9 +21,10 @@ export const createNotification = async (props) => {
       populate: [
         { path: "user", select: "-password" },
         { path: "admin", select: "username phone email locality" },
+        { path: "file" },
       ],
     });
-    
+
     const payload = {
       event: "requestUpdated",
       notification: populated,

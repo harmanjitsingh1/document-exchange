@@ -1,21 +1,24 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  Search,
-  Loader2,
-  LoaderCircle,
-  XCircle,
-  RefreshCw,
-} from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
+import { resetSearch, setOpenedFile } from "@/store/slices/file.slice.js";
+import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
+import { requestDownload, handleDownload } from "@/services/file.services.js";
 import {
   searchFilesThunk,
   getAllFilesThunk,
   fetchDownloadUrlThunk,
 } from "@/store/thunks/file.thunk.js";
-import { resetSearch } from "@/store/slices/file.slice.js";
-import FileViewerModal from "../components/common/FileViewerModel";
+import {
+  Clock2,
+  Loader2,
+  Download,
+  XCircle,
+  RefreshCw,
+  ExternalLink,
+} from "lucide-react";
 
 const FileSkeleton = () => (
   <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm animate-pulse">
@@ -29,21 +32,22 @@ const FileSkeleton = () => (
 
 function SearchPage() {
   const [query, setQuery] = useState("");
+  const [loadingFileId, setLoadingFileId] = useState(null);
   const dispatch = useDispatch();
-
+  const navigate = useNavigate();
   const {
     files,
     filesLoading,
     filesPage,
     filesHasMore,
-
     searchFiles,
     searchLoading,
     searchPage,
     searchHasMore,
-
     loadingMore,
+    // buttonLoading,
   } = useSelector((state) => state.files);
+  const { userRequests } = useSelector((state) => state.requests);
 
   const isSearchMode = query.trim().length > 0;
 
@@ -51,6 +55,8 @@ function SearchPage() {
     if (files.length === 0) {
       dispatch(getAllFilesThunk({ page: 1 }));
     }
+
+    dispatch(fetchUserRequestsThunk());
   }, [dispatch]);
 
   useEffect(() => {
@@ -114,17 +120,6 @@ function SearchPage() {
     return () => io.disconnect();
   }, [dispatch, isSearchMode, query, searchLoading, searchHasMore, searchPage]);
 
-  // const handleDownload = async (fileKey) => {
-  //   try {
-  //     const data = await dispatch(fetchDownloadUrlThunk(fileKey));
-  //     const url = data.payload;
-  //     window.open(url, "_blank");
-  //   } catch (error) {
-  //     console.error(error);
-  //     toast.error("Download failed");
-  //   }
-  // };
-
   const list = isSearchMode ? searchFiles : files;
 
   const isInitialLoading = isSearchMode
@@ -140,10 +135,40 @@ function SearchPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
   };
 
-  const [fileToView, setFileToView] = useState(null);
+  const handleFileOpen = (f) => {
+    dispatch(setOpenedFile(f));
+    navigate("/app/file-detail/" + f._id);
+  };
 
-  const handleClose = () => {
-    setFileToView(null);
+  const fetchDownloadUrl = async (file) => {
+    try {
+      const data = await dispatch(fetchDownloadUrlThunk(file.fileKey));
+      if (data.payload) {
+        return data.payload;
+      } else {
+        toast.error("Failed to retrieve file download link.");
+        return null;
+      }
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
+      console.error("Failed to fetch file:", error);
+      return null;
+    }
+  };
+
+  const downloadFile = async (file) => {
+    setLoadingFileId(file._id);
+    try {
+      const url = await fetchDownloadUrl(file);
+      if (url) {
+        handleDownload(url, file);
+      }
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
+      return null;
+    } finally {
+      setLoadingFileId(null);
+    }
   };
 
   return (
@@ -180,6 +205,7 @@ function SearchPage() {
           size={24}
           onClick={() => {
             dispatch(getAllFilesThunk({ page: 1 }));
+            dispatch(fetchUserRequestsThunk());
           }}
           className={`cursor-pointer ${
             (filesLoading || searchLoading) && "animate-spin"
@@ -188,7 +214,7 @@ function SearchPage() {
       </div>
 
       {isInitialLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {[...Array(6)].map((_, i) => (
             <FileSkeleton key={i} />
           ))}
@@ -197,7 +223,7 @@ function SearchPage() {
         <p className="text-center text-gray-500 mt-8">No files available.</p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2">
             {list.map((f) => (
               <div
                 key={f._id}
@@ -219,15 +245,69 @@ function SearchPage() {
                 </p>
                 <div className="flex gap-2">
                   <Button
-                    onClick={() => setFileToView(f)}
+                    onClick={handleFileOpen.bind(this, f)}
                     className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
                   >
-                    {false ? (
-                      <LoaderCircle className="animate-spin" />
-                    ) : (
-                      "Open File"
-                    )}
+                    <ExternalLink />
+                    Open File
                   </Button>
+
+                  {userRequests.some(
+                    (req) =>
+                      req.file._id === f._id &&
+                      req.type === "download" &&
+                      req.status === "pending"
+                  ) ? (
+                    <Button
+                      disabled
+                      className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
+                    >
+                      <Clock2 />
+                      Request Pending...
+                    </Button>
+                  ) : userRequests.some(
+                      (req) =>
+                        req.file._id === f._id &&
+                        req.type === "download" &&
+                        req.status === "approved"
+                    ) ? (
+                    <>
+                      <Button
+                        onClick={downloadFile.bind(this, f)}
+                        disabled={loadingFileId === f._id}
+                        className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
+                      >
+                        {loadingFileId === f._id ? (
+                          <Loader2 className="animate-spin h-4 w-4" />
+                        ) : (
+                          <>
+                            <Download />
+                            Download File
+                          </>
+                        )}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      onClick={() => {
+                        setLoadingFileId(f._id);
+                        requestDownload(dispatch, f._id).finally(() => {
+                          setLoadingFileId(null);
+                        });
+                      }}
+                      disabled={loadingFileId === f._id}
+                      className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
+                    >
+                      {loadingFileId === f._id ? (
+                        <Loader2 className="animate-spin h-4 w-4" />
+                      ) : (
+                        <>
+                          <Download />
+                          Request Download
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}
@@ -246,10 +326,6 @@ function SearchPage() {
             />
           </div>
         </>
-      )}
-
-      {fileToView && (
-        <FileViewerModal file={fileToView} onClose={handleClose} />
       )}
     </main>
   );

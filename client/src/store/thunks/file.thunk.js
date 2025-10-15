@@ -98,3 +98,37 @@ export const getAllFilesThunk = createAsyncThunk(
     }
   }
 );
+
+export const getFileByIdThunk = createAsyncThunk(
+  "file/fetchById",
+  async (id, { rejectWithValue }) => {
+    try {
+      const data = await API.get(`/file/detail/${id}`, {
+        withCredentials: true,
+      });
+      return data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data || "Failed to fetch file"
+      );
+    }
+  }
+);
+
+export const requestFileDownloadThunk = createAsyncThunk(
+  "file/requestDownload",
+  async (id, { rejectWithValue }) => {
+    try {
+      const data = await API.get(`/file/download/${id}`, {
+        withCredentials: true,
+      });
+      return data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data || "Failed to fetch file"
+      );
+    }
+  }
+);
+
+

@@ -3,10 +3,10 @@ import { API } from "@/lib/axios.js";
 
 export const addNewAdminThunk = createAsyncThunk(
   "admin/addNewAdmin",
-  async ({ email }, { rejectWithValue }) => {
+  async ({ identifier }, { rejectWithValue }) => {
     try {
       const res = await API.post("/admin/add-admin", {
-        email,
+        identifier,
       });
       return res;
     } catch (err) {
@@ -17,10 +17,10 @@ export const addNewAdminThunk = createAsyncThunk(
 
 export const findAdminThunk = createAsyncThunk(
   "admin/findAdmin",
-  async ({ email }, { rejectWithValue }) => {
+  async ({ identifier }, { rejectWithValue }) => {
     try {
       const res = await API.post("admin/find-admin", {
-        email,
+        identifier,
       });
       return res;
     } catch (error) {

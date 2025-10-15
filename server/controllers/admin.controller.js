@@ -2,13 +2,15 @@ import User from "../models/user.model.js";
 
 export const findAdmin = async (req, res) => {
   try {
-    const { email } = req.body;
-    if (!email)
+    const { identifier } = req.body;
+    if (!identifier)
       return res
         .status(400)
-        .json({ success: false, message: "Email required" });
+        .json({ success: false, message: "Identifier required" });
 
-    const user = await User.findOne({ email }).select("-password");
+    const user = await User.findOne({
+      $or: [{ email: identifier }, { username: identifier }],
+    }).select("-password");
     if (!user) {
       return res
         .status(404)
@@ -26,13 +28,15 @@ export const findAdmin = async (req, res) => {
 
 export const addNewAdmin = async (req, res) => {
   try {
-    const { email } = req.body;
-    if (!email)
+    const { identifier } = req.body;
+    if (!identifier)
       return res
         .status(400)
-        .json({ success: false, message: "Email required" });
+        .json({ success: false, message: "Identifier required" });
 
-    const user = await User.findOne({ email }).select("-password");
+    const user = await User.findOne({
+      $or: [{ email: identifier }, { username: identifier }],
+    }).select("-password");
 
     if (!user) {
       return res
@@ -48,8 +52,10 @@ export const addNewAdmin = async (req, res) => {
 
     user.role = "admin";
     await user.save();
-    
-    const updatedUser = await User.findOne({ email }).select("-password");
+
+    const updatedUser = await User.findOne({
+      $or: [{ email: identifier }, { username: identifier }],
+    }).select("-password");
 
     return res.json({
       success: true,

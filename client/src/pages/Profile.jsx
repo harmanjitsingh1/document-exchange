@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { UserCog, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 function Profile() {
   const { userProfile, buttonLoading } = useSelector((state) => state.auth);
@@ -34,7 +36,7 @@ function Profile() {
     <>
       <main className="flex-1 overflow-y-auto md:px-4 py-6 pb-20">
         {/* Profile Header */}
-        <section className="mb-8">
+        <section className="mb-4">
           <div
             className={`rounded-xl p-6 shadow-md flex items-center gap-4 ${
               userProfile.role === "admin"
@@ -54,13 +56,33 @@ function Profile() {
               <h2 className="text-xl font-semibold text-gray-900">
                 {userProfile.username}
               </h2>
-              {userProfile.email && <p className="text-gray-600">{userProfile.email}</p>}
+              {userProfile.email && (
+                <p className="text-gray-600">{userProfile.email}</p>
+              )}
               <p className="text-sm text-gray-500">
                 Role: {userProfile.role === "admin" ? "Admin" : "User"}
               </p>
             </div>
           </div>
         </section>
+
+
+        {userProfile.role === "admin" && (
+          <Card
+            onClick={() => {
+              navigate("/admin");
+            }}
+            className="mb-5"
+          >
+            <CardContent className="text-lg flex items-center justify-between">
+              <CardTitle className="text-md flex gap-3">
+                <UserCog size={26} />
+                <span>Admin</span>
+              </CardTitle>
+              <ChevronRight />
+            </CardContent>
+          </Card>
+        )}
 
         {/* Account Info */}
         <section className="mb-8">

@@ -4,12 +4,15 @@ import {
   getRequestById,
   approveRequest,
   rejectRequest,
+  getUserRequests,
 } from "../controllers/request.controller.js";
 import { isAuthenticated, isAdmin } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-router.get("/", isAuthenticated, isAdmin, getRequests);
+router.get("/:status", isAuthenticated, isAdmin, getRequests);
+
+router.get("/user/requests", isAuthenticated, getUserRequests);
 
 router.get("/detail/:requestId", isAuthenticated, isAdmin, getRequestById);
 

@@ -4,6 +4,7 @@ import {
   fetchRequestByIdThunk,
   approveRequestThunk,
   rejectRequestThunk,
+  fetchUserRequestsThunk,
 } from "../thunks/request.thunk";
 
 const initialState = {
@@ -12,6 +13,7 @@ const initialState = {
   loading: false,
   buttonLoading: false,
   error: null,
+  userRequests: [],
 };
 
 const requestSlice = createSlice({
@@ -26,19 +28,28 @@ const requestSlice = createSlice({
       const req = action.payload;
       if (!req || !req._id) return;
 
-      // update requests list
       state.requests = (state.requests || []).map((r) =>
         r._id === req._id ? req : r
       );
 
-      // if request is not found, add it
       if (!state.requests.some((r) => r._id === req._id)) {
         state.requests.unshift(req);
       }
 
-      // update detail if open
       if (state.requestDetail && state.requestDetail._id === req._id) {
         state.requestDetail = req;
+      }
+    },
+    updateUserRequests: (state, action) => {
+      const req = action.payload;
+      if (!req || !req._id) return;
+
+      state.userRequests = (state.userRequests || []).map((r) =>
+        r._id === req._id ? req : r
+      );
+
+      if (!state.userRequests.some((r) => r._id === req._id)) {
+        state.userRequests.unshift(req);
       }
     },
   },
@@ -73,6 +84,20 @@ const requestSlice = createSlice({
         state.error = action.payload;
       })
 
+      //Fetch user requests
+      .addCase(fetchUserRequestsThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserRequestsThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.userRequests = action.payload;
+      })
+      .addCase(fetchUserRequestsThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
       // Approve
       .addCase(approveRequestThunk.pending, (state) => {
         state.buttonLoading = true;
@@ -101,6 +126,6 @@ const requestSlice = createSlice({
   },
 });
 
-export const { clearRequestDetail, updateRequestRealtime } =
+export const { clearRequestDetail, updateRequestRealtime, updateUserRequests } =
   requestSlice.actions;
 export default requestSlice.reducer;

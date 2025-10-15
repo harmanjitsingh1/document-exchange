@@ -15,6 +15,7 @@ import {
   approveRequestThunk,
   rejectRequestThunk,
 } from "@/store/thunks/request.thunk";
+import { setOpenedFile } from "@/store/slices/file.slice.js";
 import toast from "react-hot-toast";
 
 export default function RequestDetail() {
@@ -27,6 +28,7 @@ export default function RequestDetail() {
   const { requestDetail, loading, buttonLoading } = useSelector(
     (state) => state.requests
   );
+
 
   useEffect(() => {
     if (id) {
@@ -79,8 +81,22 @@ export default function RequestDetail() {
     if (window.history.state && window.history.state.idx > 0) {
       navigate(-1);
     } else {
-      navigate("/admin/requests");
+      navigate("/admin");
     }
+  };
+
+  const handleFileOpen = (f) => {
+    dispatch(setOpenedFile(f));
+    navigate("/app/file-detail/" + f._id);
+  };
+
+  const formatFileSize = (bytes, decimals = 2) => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
   };
 
   if (loading) {
@@ -154,31 +170,31 @@ export default function RequestDetail() {
                 </h2>
                 <div className="space-y-3 text-gray-700">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Full Name</span>
+                    <span className="text-gray-600 mr-4">Full Name</span>
                     <span className="font-medium">
                       {requestDetail.user.username}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Email</span>
+                    <span className="text-gray-600 mr-4">Email</span>
                     <span className="font-medium">
                       {requestDetail.user.email}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Phone</span>
+                    <span className="text-gray-600 mr-4">Phone</span>
                     <span className="font-medium">
                       {requestDetail.user.phone}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Locality</span>
+                    <span className="text-gray-600 mr-4">Locality</span>
                     <span className="font-medium">
                       {requestDetail.user.locality}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Status</span>
+                    <span className="text-gray-600 mr-4">Status</span>
                     <span className="font-medium">
                       {requestDetail.status === "approved" && (
                         <div className="flex items-center gap-2 text-emerald-500">
@@ -221,16 +237,16 @@ export default function RequestDetail() {
                   File Details
                 </h2>
                 <div className="space-y-3 text-gray-700">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">File Name</span>
-                    <span className="font-medium">
-                      {requestDetail.file.name}
+                  <div className="flex justify-between truncate">
+                    <span className="text-gray-600 mr-4">File Name</span>
+                    <span className="font-medium truncate">
+                      {requestDetail.file?.originalName}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">File Size</span>
-                    <span className="font-medium">
-                      {requestDetail.file.size}
+                  <div className="flex justify-between truncate">
+                    <span className="text-gray-600 mr-4">File Size</span>
+                    <span className="font-medium truncate">
+                      {formatFileSize(requestDetail.file.fileSize)}
                     </span>
                   </div>
                 </div>
@@ -238,7 +254,7 @@ export default function RequestDetail() {
                   variant="outline"
                   size="sm"
                   className="mt-4"
-                  onClick={() => window.open(requestDetail.file.url, "_blank")}
+                  onClick={handleFileOpen.bind(this, requestDetail.file)}
                 >
                   Open File
                 </Button>

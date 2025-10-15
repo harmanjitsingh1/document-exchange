@@ -89,7 +89,7 @@ export default function UploadForm({ onUploaded }) {
       setFile(null);
       setTags("");
       setProgress(0);
-      toast.success("Upload successful");
+      toast.success("Upload successful. Wait for admin approval.");
 
       if (onUploaded) {
         onUploaded({ fileKey, tags });
@@ -225,7 +225,7 @@ export default function UploadForm({ onUploaded }) {
             className={`w-full rounded-xl px-4 py-2.5 sm:py-3 font-semibold text-white shadow-md transition ${
               uploading
                 ? "bg-gray-400 cursor-not-allowed"
-                : "bg-primary hover:opacity-90"
+                : "bg-primary hover:opacity-90 cursor-pointer"
             }`}
           >
             {uploading

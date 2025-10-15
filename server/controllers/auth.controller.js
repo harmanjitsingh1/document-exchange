@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/generateToken.js";
 import Request from "../models/request.model.js";
 import { createNotification } from "../utils/createNotification.js";
+import { sendAdminEmails } from "../utils/sendAdminEmails.js";
+import { sendEmail } from "../services/email.service.js";
 
 export const signup = async (req, res) => {
   try {
@@ -45,7 +47,7 @@ export const signup = async (req, res) => {
         .status(400)
         .json({ success: false, message: "Username already exists." });
     }
-    if (email && await User.findOne({ email })) {
+    if (email && (await User.findOne({ email }))) {
       return res
         .status(400)
         .json({ success: false, message: "Email already exists." });
@@ -80,6 +82,41 @@ export const signup = async (req, res) => {
       type: "account",
       message: `${newUser.username} requested account approval`,
       request: newRequest._id,
+    });
+
+    if (newUser.email) {
+      await sendEmail(
+        newUser.email,
+        "Welcome to xCHnG • Your account is under review",
+        "welcomeUser",
+        {
+          username: newUser.username,
+          date: new Date(newRequest.createdAt).toLocaleString([], {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          }),
+        }
+      );
+    }
+
+    await sendAdminEmails("New User Registered on xCHnG", "newUser", {
+      username: newUser.username,
+      email: newUser.email,
+      phone: newUser.phone,
+      locality: newUser.locality,
+      requestId: newRequest._id,
+      date: new Date(newRequest.createdAt).toLocaleString([], {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      }),
     });
 
     const token = generateToken(newUser._id);
@@ -169,7 +206,6 @@ export const login = async (req, res) => {
         token,
         user: safeUser,
       });
-    // }
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -180,7 +216,6 @@ export const login = async (req, res) => {
 
 // LOGOUT
 export const logout = (req, res) => {
-  // console.log(req.cookies);
   res
     .clearCookie("token", {
       httpOnly: true,

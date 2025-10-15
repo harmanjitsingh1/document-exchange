@@ -1,96 +1,3 @@
-// import { createSlice } from "@reduxjs/toolkit";
-// import {
-//   fetchUploadUrlThunk,
-//   saveFileMetadataThunk,
-//   fetchDownloadUrlThunk,
-//   searchFilesThunk,
-//   getAllFilesThunk,
-// } from "../thunks/file.thunk.js";
-
-// const initialState = {
-//   files: [],
-//   searchFiles: [],
-//   loading: false,
-//   error: null,
-//   page: 1,
-//   hasMore: true,
-// };
-
-// const filesSlice = createSlice({
-//   name: "files",
-//   initialState,
-//   reducers: {},
-//   extraReducers: (builder) => {
-//     builder
-//       // fetch upload url
-//       .addCase(fetchUploadUrlThunk.pending, (state) => {
-//         state.loading = true;
-//       })
-//       .addCase(fetchUploadUrlThunk.fulfilled, (state) => {
-//         state.loading = false;
-//       })
-//       .addCase(fetchUploadUrlThunk.rejected, (state, action) => {
-//         state.loading = false;
-//         state.error = action.error.message;
-//       })
-
-//       // save file
-//       .addCase(saveFileMetadataThunk.fulfilled, (state, action) => {
-//         state.files.unshift(action.payload);
-//       })
-
-//       // search
-//       .addCase(searchFilesThunk.pending, (state) => {
-//         state.loading = true;
-//       })
-//       .addCase(searchFilesThunk.fulfilled, (state, action) => {
-//         state.searchFiles = action.payload;
-//         state.loading = false;
-//       })
-//       .addCase(searchFilesThunk.rejected, (state, action) => {
-//         state.loading = false;
-//         state.error = action.error.message;
-//       })
-
-//       .addCase(fetchDownloadUrlThunk.fulfilled, (state, action) => {
-//         /* handled in component */
-//       })
-
-//       .addCase(getAllFilesThunk.pending, (state, action) => {
-//         if (action.meta.arg.page === 1) {
-//           state.loading = true;
-//         } else {
-//           state.loading = true;
-//         }
-//       })
-//       .addCase(getAllFilesThunk.fulfilled, (state, action) => {
-//         state.loading = false;
-//         state.loading = false;
-
-//         if (action.payload.pagination.page > 1) {
-//           state.files = [
-//             ...state.files,
-//             ...action.payload.data,
-//           ];
-//         } else {
-//           state.files = action.payload.data;
-//         }
-
-//         state.page = action.payload.pagination.page;
-//         state.hasMore = action.payload.pagination.hasMore;
-//       })
-//       .addCase(getAllFilesThunk.rejected, (state, action) => {
-//         state.loading = false;
-//         state.loading = false;
-//         state.error = action.payload;
-//       });
-//   },
-// });
-
-// export default filesSlice.reducer;
-
-// store/slices/file.slice.js
-
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchUploadUrlThunk,
@@ -98,6 +5,8 @@ import {
   fetchDownloadUrlThunk,
   searchFilesThunk,
   getAllFilesThunk,
+  getFileByIdThunk,
+  requestFileDownloadThunk,
 } from "../thunks/file.thunk.js";
 
 const initialState = {
@@ -111,8 +20,10 @@ const initialState = {
   searchHasMore: true,
   searchLoading: false,
   currentQuery: "",
-
+  
+  openedFile: null,
   loadingMore: false,
+  buttonLoading: false,
 
   loadingDownload: false,
   error: null,
@@ -129,6 +40,10 @@ const filesSlice = createSlice({
       state.currentQuery = "";
       state.searchLoading = false;
     },
+
+    setOpenedFile(state, action) {
+      state.openedFile = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -143,9 +58,9 @@ const filesSlice = createSlice({
         state.error = action.error.message;
       })
 
-      .addCase(saveFileMetadataThunk.fulfilled, (state, action) => {
-        state.files.unshift(action.payload);
-      })
+      // .addCase(saveFileMetadataThunk.fulfilled, (state, action) => {
+      //   state.files.unshift(action.payload);
+      // })
 
       .addCase(searchFilesThunk.pending, (state, action) => {
         const page = action.meta.arg?.page || 1;
@@ -163,7 +78,7 @@ const filesSlice = createSlice({
         state.currentQuery = query;
         state.searchLoading = false;
         state.loadingMore = false;
-        
+
         if (pagination.page > 1) {
           state.searchFiles = [...state.searchFiles, ...files];
         } else {
@@ -195,7 +110,7 @@ const filesSlice = createSlice({
         const { data, pagination } = action.payload;
         state.filesLoading = false;
         state.loadingMore = false;
-        
+
         if (pagination.page > 1) {
           state.files = [...state.files, ...data];
         } else {
@@ -208,9 +123,35 @@ const filesSlice = createSlice({
         state.filesLoading = false;
         state.loadingMore = false;
         state.error = action.payload || action.error.message;
-      });
+      })
+
+      .addCase(getFileByIdThunk.pending, (state) => {
+        state.filesLoading = true;
+        state.error = null;
+      })
+      .addCase(getFileByIdThunk.fulfilled, (state, action) => {
+        state.filesLoading = false;
+        state.openedFile = action.payload?.data?.data;
+      })
+      .addCase(getFileByIdThunk.rejected, (state, action) => {
+        state.filesLoading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(requestFileDownloadThunk.pending, (state) => {
+        state.buttonLoading = true;
+        state.error = null;
+      })
+      .addCase(requestFileDownloadThunk.fulfilled, (state, action) => {
+        state.buttonLoading = false;
+
+      })
+      .addCase(requestFileDownloadThunk.rejected, (state, action) => {
+        state.buttonLoading = false;
+        state.error = action.payload;
+      })
   },
 });
 
-export const { resetSearch } = filesSlice.actions;
+export const { resetSearch, setOpenedFile } = filesSlice.actions;
 export default filesSlice.reducer;

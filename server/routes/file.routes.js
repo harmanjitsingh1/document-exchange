@@ -5,7 +5,9 @@ import {
   saveMetadata,
   getDownloadUrl,
   searchFiles,
-  getAllFiles
+  getAllFiles,
+  getFileById,
+  generateDownloadRequest,
 } from "../controllers/file.controller.js";
 
 const router = express.Router();
@@ -15,5 +17,7 @@ router.post("/get-upload-url", isAuthenticated, getUploadUrl);
 router.post("/save-metadata", isAuthenticated, saveMetadata);
 router.get("/get-download-url", isAuthenticated, getDownloadUrl);
 router.get("/search", isAuthenticated, searchFiles);
+router.get("/detail/:fileId", isAuthenticated, getFileById);
+router.get("/download/:fileId", isAuthenticated, generateDownloadRequest);
 
 export default router;

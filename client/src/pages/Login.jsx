@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import toast from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUserThunk, logoutUserThunk } from "@/store/thunks/user.thunk.js";
@@ -14,6 +14,8 @@ export default function Login() {
     identifier: "",
     password: "",
   });
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const state = useSelector((state) => state.auth);
   const navigate = useNavigate();
@@ -68,9 +70,7 @@ export default function Login() {
         {/* Title + Subtext */}
         <div className="text-center space-y-1">
           <h2 className="text-3xl font-bold text-gray-900">Welcome Back</h2>
-          <p className="text-gray-500">
-            Login to continue your journey
-          </p>
+          <p className="text-gray-500">Login to continue your journey</p>
         </div>
 
         {/* Form */}
@@ -95,10 +95,10 @@ export default function Login() {
             />
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col relative">
             <Label className="text-sm text-gray-800 mb-1 px-2">Password</Label>
             <Input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Password"
               name="password"
               autoComplete="current-password"
@@ -107,6 +107,16 @@ export default function Login() {
               className="w-full !px-4 !py-5 !text-lg rounded-lg border-2 focus:border-2 !focus-visible:outline-none focus-visible:ring-0"
               required
             />
+
+            {formData.password && (
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-4 top-[35px] text-gray-500 hover:text-gray-700"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            )}
           </div>
 
           <Button
@@ -114,7 +124,11 @@ export default function Login() {
             disabled={state.buttonLoading}
             className="text-lg w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white"
           >
-            {state.buttonLoading ?  <Loader2 className="animate-spin" /> : "Login"}
+            {state.buttonLoading ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              "Login"
+            )}
           </Button>
         </form>
 

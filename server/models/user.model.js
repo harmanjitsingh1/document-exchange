@@ -23,9 +23,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       lowercase: true,
       trim: true,
-      // required: true,
-      // match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      // unique: [true, "Email address already exists."],
     },
     locality: {
       type: String,
@@ -40,6 +37,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["user", "admin"],
       default: "user",
+    },
+    approvedAt: {
+      type: Date,
+      default: null,
     },
     isVerified: {
       type: Boolean,

@@ -19,9 +19,23 @@ export const fetchRequestByIdThunk = createAsyncThunk(
 
 export const fetchRequestsThunk = createAsyncThunk(
   "requests/fetchRequests",
+  async (status , { rejectWithValue }) => {
+    try {
+      const { data } = await API.get(`/requests/${status}`);
+      return data.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to fetch requests"
+      );
+    }
+  }
+);
+
+export const fetchUserRequestsThunk = createAsyncThunk(
+  "requests/fetchUserRequests",
   async (_, { rejectWithValue }) => {
     try {
-      const { data } = await API.get(`/requests`, {
+      const { data } = await API.get(`/requests/user/requests`, {
         withCredentials: true,
       });
       return data.data;
@@ -33,15 +47,13 @@ export const fetchRequestsThunk = createAsyncThunk(
   }
 );
 
-
 export const approveRequestThunk = createAsyncThunk(
   "requests/approveRequest",
   async ({ requestId, type }, { rejectWithValue }) => {
     try {
-      const response = await API.put(
-        `/requests/${requestId}/approve`,
-        { withCredentials: true }
-      );
+      const response = await API.put(`/requests/${requestId}/approve`, {
+        withCredentials: true,
+      });
       return response;
     } catch (err) {
       return rejectWithValue(
@@ -50,7 +62,6 @@ export const approveRequestThunk = createAsyncThunk(
     }
   }
 );
-
 
 export const rejectRequestThunk = createAsyncThunk(
   "requests/rejectRequest",

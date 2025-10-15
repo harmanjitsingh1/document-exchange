@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { checkAuthThunk } from "@/store/thunks/user.thunk";
 import LoadingScreen from "@/components/common/LoadingScreen";
-import { updateRequestRealtime } from "@/store/slices/request.slice";
+import { updateRequestRealtime, updateUserRequests } from "@/store/slices/request.slice";
 import { addNotification } from "@/store/slices/notification.slice";
 import { setConnected } from "@/store/slices/socket.slice";
 import { initSocket, getSocket, closeSocket } from "@/services/socketService";
@@ -40,11 +40,13 @@ export default function AppInitializer({ children }) {
     socket.on("disconnect", () => dispatch(setConnected(false)));
 
     const handler = (payload) => {
-
       if (!payload) return;
 
-      if (payload.notification.request)
+      if (payload.notification.request){
         dispatch(updateRequestRealtime(payload?.notification?.request));
+        dispatch(updateUserRequests(payload?.notification?.request));
+
+      }
 
       if (payload.notification?.roleFor === userProfile.role)
         dispatch(addNotification(payload?.notification));
@@ -56,7 +58,7 @@ export default function AppInitializer({ children }) {
         dispatch(setUser(payload?.notification?.request?.user));
       }
     };
-    
+
     socket.on("notifyAdmins", handler);
     socket.on("notifyUser", handler);
 

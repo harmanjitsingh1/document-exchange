@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { signupUserThunk } from "@/store/thunks/user.thunk";
@@ -18,8 +18,9 @@ export default function Register() {
     password: "",
   });
 
-  const state = useSelector((state) => state.auth);
+  const [showPassword, setShowPassword] = useState(false);
 
+  const state = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -117,7 +118,9 @@ export default function Register() {
           </div>
 
           <div className="flex flex-col">
-            <Label className="text-sm text-gray-800 mb-1 px-2">Email (Optional)</Label>
+            <Label className="text-sm text-gray-800 mb-1 px-2">
+              Email (Optional)
+            </Label>
             <Input
               type="email"
               placeholder="Enter your email address"
@@ -159,25 +162,32 @@ export default function Register() {
             />
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col relative">
             <Label className="text-sm text-gray-800 mb-1 px-2">Password</Label>
             <Input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               name="password"
               autoComplete="password"
               value={formData.password}
               onChange={handleChange}
-              className="w-full !px-4 !py-5 !text-lg rounded-lg border-2 focus:border-2 !focus-visible:outline-none focus-visible:ring-0"
+              className="w-full !px-4 !py-5 !text-lg rounded-lg border-2 focus:border-2 !focus-visible:outline-none focus-visible:ring-0 pr-10"
               required
             />
+
+            {formData.password && <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-4 top-[35px] text-gray-500 hover:text-gray-700"
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>}
           </div>
 
           <Button
             type="submit"
             disabled={state.buttonLoading}
             className="text-lg w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white"
-            // className="w-full rounded-xl py-3 text-lg font-semibold text-white shadow-md bg-primary hover:opacity-90 disabled:opacity-70"
           >
             {state.buttonLoading ? (
               <Loader2 className="animate-spin" />
@@ -190,10 +200,7 @@ export default function Register() {
         {/* Footer */}
         <p className="text-sm text-gray-600">
           Already have an account?{" "}
-          <Link
-            to="/login"
-            className="font-medium text-primary hover:underline"
-          >
+          <Link to="/login" className="font-medium text-primary hover:underline">
             Login
           </Link>
         </p>

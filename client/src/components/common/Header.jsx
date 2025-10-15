@@ -13,7 +13,8 @@ function Header() {
       <div className="hidden md:block">
         <NavBar />
       </div>
-      <Link to={'/app/notifications'} className="flex items-center gap-3 p-3">
+
+      <Link to={"/app/notifications"} className="flex items-center gap-3 p-3">
         {true ? (
           <BellDot className="cursor-pointer" />
         ) : (

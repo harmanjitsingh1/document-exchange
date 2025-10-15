@@ -4,14 +4,19 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchNotificationsThunk } from "@/store/thunks/notification.thunk";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { setOpenedFile } from "@/store/slices/file.slice.js";
 
 import {
   ArrowLeft,
-  FileDown,
-  Upload,
-  UserPlus,
   CheckCircle2,
   XCircle,
+  Clock2,
+  UserRoundPlus,
+  UserRoundCheck,
+  UserRoundX,
+  CloudCheck,
+  CloudUpload,
+  CloudOff,
 } from "lucide-react";
 
 export default function Notifications() {
@@ -21,14 +26,14 @@ export default function Notifications() {
   const { notifications, loadingInitial, loadingMore, page, hasMore } =
     useSelector((state) => state.notifications);
 
+  const { userProfile } = useSelector((state) => state.auth);
+
   const observer = useRef();
 
-  // fetch first page
   useEffect(() => {
     dispatch(fetchNotificationsThunk({ page: 1 }));
   }, [dispatch]);
 
-  // infinite scroll observer
   const lastNotiRef = useCallback(
     (node) => {
       if (loadingMore) return;
@@ -53,8 +58,12 @@ export default function Notifications() {
     }
   };
 
-  const openRequestDetail = (id, roleFor) => {
-    roleFor === "admin" && navigate(`/admin/request-detail/${id}`);
+  const openRequestDetail = (id, roleFor, file) => {
+    if (roleFor === "admin") navigate(`/admin/request-detail/${id}`);
+    else if (file) {
+      dispatch(setOpenedFile(file));
+      navigate("/app/file-detail/" + file._id);
+    }
   };
 
   return (
@@ -94,85 +103,67 @@ export default function Notifications() {
         ) : notifications && notifications.length > 0 ? (
           <div className="space-y-3 p-4 w-full">
             {notifications.map((noti, idx) => {
-              // last element → attach observer
-              if (idx === notifications.length - 1) {
-                return (
-                  <div
-                    ref={lastNotiRef}
-                    key={noti._id}
-                    onClick={() =>
-                      openRequestDetail(noti.request?._id, noti.roleFor)
-                    }
-                    className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
-                  >
-                    {/* Icon */}
-                    <div className="flex-shrink-0">
-                      <RequestIcon type={noti.type} status={noti.status} />
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex flex-col flex-1">
-                      <h3 className="text-sm font-semibold text-gray-800">
+              if (
+                noti.request.user === userProfile?._id &&
+                noti.roleFor === "admin"
+              )
+                return null;
+              const refProp =
+                idx === notifications.length - 1 ? { ref: lastNotiRef } : {};
+              return (
+                <div
+                  {...refProp}
+                  key={noti._id}
+                  onClick={() =>
+                    openRequestDetail(
+                      noti.request?._id,
+                      noti.roleFor,
+                      noti.request?.file
+                    )
+                  }
+                  className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
+                >
+                  <div className="flex-shrink-0">
+                    <RequestIcon
+                      type={noti.type}
+                      status={noti.request?.status}
+                    />
+                  </div>
+                  <div className="flex flex-col flex-1 truncate">
+                    {noti.roleFor === "admin" ? (
+                      <h3 className="text-sm font-semibold text-gray-800 truncate">
                         {noti.type === "account" && "New user request."}
-                        {noti.type === "upload" && "Uploaded Request."}
+                        {noti.type === "upload" && "Upload Request."}
                         {noti.type === "download" && "Download request."}
                       </h3>
-                      <p className="text-sm text-gray-600">{noti.message}</p>
-                      <span className="text-xs text-gray-400 mt-1">
-                        {new Date(noti.createdAt).toLocaleString()}
-                      </span>
-                    </div>
-
-                    {/* Status Badge */}
-                    <div>
-                      <StatusBadge status={noti.request?.status} />
-                    </div>
-                  </div>
-                );
-              } else {
-                return (
-                  <div
-                    key={noti._id}
-                    onClick={() =>
-                      openRequestDetail(noti.request?._id, noti.roleFor)
-                    }
-                    className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
-                  >
-                    {/* Icon */}
-                    <div className="flex-shrink-0">
-                      <RequestIcon type={noti.type} status={noti.status} />
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex flex-col flex-1">
-                      <h3 className="text-sm font-semibold text-gray-800">
-                        {noti.type === "account" && "New user request."}
-                        {noti.type === "upload" && "Uploaded Request."}
-                        {noti.type === "download" && "Download request."}
+                    ) : (
+                      <h3 className="text-sm font-semibold text-gray-800 truncate">
+                        {noti.type === "account"
+                          ? (noti.request?.status === "approved" &&
+                              "Account approved") ||
+                            (noti.request?.status === "rejected" &&
+                              "Account rejected")
+                          : noti.request?.file?.originalName}
                       </h3>
-                      <p className="text-sm text-gray-600">{noti.message}</p>
-                      <span className="text-xs text-gray-400 mt-1">
-                        {new Date(noti.createdAt).toLocaleString([], {
-                          year: "numeric",
-                          month: "numeric",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: true,
-                        })}
-                      </span>
-                    </div>
-
-                    {/* Status Badge */}
-                    <div>
-                      <StatusBadge status={noti.request?.status} />
-                    </div>
+                    )}
+                    <p className="text-sm text-gray-600 truncate">{noti.message}</p>
+                    <span className="text-xs text-gray-400 mt-1 truncate">
+                      {new Date(noti.createdAt).toLocaleString([], {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      })}
+                    </span>
                   </div>
-                );
-              }
+                  <div>
+                    <StatusBadge status={noti.request?.status} />
+                  </div>
+                </div>
+              );
             })}
-
-            {/* Loader for next pages */}
             {loadingMore && page > 1 && (
               <p className="text-center py-4 text-gray-500">Loading more...</p>
             )}
@@ -194,19 +185,32 @@ export default function Notifications() {
 }
 
 const RequestIcon = ({ type, status }) => {
-  if (status === "rejected")
-    return <XCircle className="h-6 w-6 text-red-500" />;
-  switch (type) {
-    case "account":
-      return <UserPlus className="h-6 w-6 text-blue-500" />;
-    case "upload":
-      return <Upload className="h-6 w-6 text-purple-500" />;
-    case "download":
-      return <FileDown className="h-6 w-6 text-green-500" />;
-    case "system":
-      return <CheckCircle2 className="h-6 w-6 text-emerald-500" />;
-    default:
-      return <XCircle className="h-6 w-6 text-gray-400" />;
+  switch (true) {
+    //account
+    case type === "account" && status === "approved":
+      return <UserRoundCheck className="h-6 w-6 text-emerald-500" />;
+    case type === "account" && status === "rejected":
+      return <UserRoundX className="h-6 w-6 text-red-500" />;
+    case type === "account" && status === "pending":
+      return <UserRoundPlus className="h-6 w-6 text-yellow-500" />;
+
+    //upload
+    case type === "upload" && status === "pending":
+      return <CloudUpload className="h-6 w-6 text-yellow-500" />;
+    case type === "upload" && status === "approved":
+      return <CloudCheck className="h-6 w-6 text-emerald-500" />;
+    case type === "upload" && status === "rejected":
+      return <CloudOff className="h-6 w-6 text-red-500" />;
+
+    //download
+
+    //defaults
+    case status === "pending":
+        return <Clock2 className="h-6 w-6 text-yellow-500" />;
+      case status === "approved":
+        return <CheckCircle2 className="h-6 w-6 text-emerald-500" />;
+      case status === "rejected":
+        return <XCircle className="h-6 w-6 text-red-500" />;
   }
 };
 
