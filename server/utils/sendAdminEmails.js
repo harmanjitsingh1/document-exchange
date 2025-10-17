@@ -13,7 +13,7 @@ export const sendAdminEmails = async (
     }
 
     for (const admin of admins) {
-      if (variables.me.toString() !== admin._id.toString()) {
+      if (variables.me.toString() !== admin._id.toString() && admin.email) {
         await sendEmail(admin.email, subject, templateName, variables);
       }
     }
