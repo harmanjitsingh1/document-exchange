@@ -77,13 +77,14 @@ export const saveMetadata = async (req, res) => {
       type: "upload",
       fileName: data.originalName,
       requestId: newRequest._id,
-      date: new Date(newRequest.createdAt).toLocaleString([], {
+      date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
         year: "numeric",
         month: "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
+        timeZone: "Asia/Kolkata",
       }),
     });
 
@@ -267,13 +268,14 @@ export const generateDownloadRequest = async (req, res) => {
       type: "download",
       fileName: file.originalName,
       requestId: newRequest._id,
-      date: new Date(newRequest.createdAt).toLocaleString([], {
+      date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
         year: "numeric",
         month: "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
+        timeZone: "Asia/Kolkata",
       }),
     });
 
@@ -322,13 +324,14 @@ export const generateUploadRequest = async (req, res) => {
       type: "upload",
       fileName: file.originalName,
       requestId: newRequest._id,
-      date: new Date(newRequest.createdAt).toLocaleString([], {
+      date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
         year: "numeric",
         month: "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
+        timeZone: "Asia/Kolkata",
       }),
     });
 

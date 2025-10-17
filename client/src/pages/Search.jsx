@@ -45,7 +45,6 @@ function SearchPage() {
     searchPage,
     searchHasMore,
     loadingMore,
-    // buttonLoading,
   } = useSelector((state) => state.files);
   const { userRequests } = useSelector((state) => state.requests);
 
@@ -136,14 +135,16 @@ function SearchPage() {
   };
 
   const handleFileOpen = (f) => {
-    userRequests.some((req) => {
-      if (req.file._id === f._id && req.type === "download") {
+    userRequests.forEach((req) => {
+      if (req?.file?._id === f?._id && req?.type === "download") {
         let fileData = { ...f };
-        fileData.meta = { reqStatus: req.status, reqType: req.type };
+        fileData.meta = { reqStatus: req?.status, reqType: req?.type };
         dispatch(setOpenedFile(fileData));
-        navigate("/app/file-detail/" + f._id);
+        navigate("/app/file-detail/" + f?._id + "?type=download");
+        return;
       }
     });
+    navigate("/app/file-detail/" + f?._id + "?type=download");
   };
 
   const fetchDownloadUrl = async (file) => {
@@ -232,7 +233,7 @@ function SearchPage() {
           <div className="grid gap-4 md:grid-cols-2">
             {list.map((f) => (
               <div
-                key={f._id}
+                key={f?._id}
                 className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition truncate"
               >
                 <div className="mb-2">
@@ -240,14 +241,14 @@ function SearchPage() {
                     {f.originalName}
                   </p>
                   <p className="text-sm text-gray-500">
-                    Size: <b>{formatFileSize(f.fileSize)}</b>
+                    Size: <b>{formatFileSize(f?.fileSize)}</b>
                   </p>
                   <p className="text-sm text-gray-500">
-                    Uploaded by <b>{f.uploadedBy?.username || "user"}</b>
+                    Uploaded by <b>{f?.uploadedBy?.username || "user"}</b>
                   </p>
                 </div>
                 <p className="text-sm text-gray-600 mb-3">
-                  <b>Tags:</b> {f.tags?.join(", ") || "—"}
+                  <b>Tags:</b> {f?.tags?.join(", ") || "—"}
                 </p>
                 <div className="flex gap-2">
                   <Button
@@ -260,9 +261,9 @@ function SearchPage() {
 
                   {userRequests.some(
                     (req) =>
-                      req.file._id === f._id &&
-                      req.type === "download" &&
-                      req.status === "pending"
+                      req?.file?._id === f?._id &&
+                      req?.type === "download" &&
+                      req?.status === "pending"
                   ) ? (
                     <Button
                       disabled
@@ -273,17 +274,17 @@ function SearchPage() {
                     </Button>
                   ) : userRequests.some(
                       (req) =>
-                        req.file._id === f._id &&
-                        req.type === "download" &&
-                        req.status === "approved"
+                        req?.file._id === f?._id &&
+                        req?.type === "download" &&
+                        req?.status === "approved"
                     ) ? (
                     <>
                       <Button
                         onClick={() => downloadFile(f)}
-                        disabled={loadingFileId === f._id}
+                        disabled={loadingFileId === f?._id}
                         className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
                       >
-                        {loadingFileId === f._id ? (
+                        {loadingFileId === f?._id ? (
                           <Loader2 className="animate-spin h-4 w-4" />
                         ) : (
                           <>
@@ -296,15 +297,15 @@ function SearchPage() {
                   ) : (
                     <Button
                       onClick={() => {
-                        setLoadingFileId(f._id);
-                        requestDownload(dispatch, f._id).finally(() => {
+                        setLoadingFileId(f?._id);
+                        requestDownload(dispatch, f?._id).finally(() => {
                           setLoadingFileId(null);
                         });
                       }}
-                      disabled={loadingFileId === f._id}
+                      disabled={loadingFileId === f?._id}
                       className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
                     >
-                      {loadingFileId === f._id ? (
+                      {loadingFileId === f?._id ? (
                         <Loader2 className="animate-spin h-4 w-4" />
                       ) : (
                         <>

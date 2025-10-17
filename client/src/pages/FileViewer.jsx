@@ -231,7 +231,6 @@ const FileViewer = () => {
 
   useEffect(() => {
     if (file) return;
-    console.log("Fetching file details for ID:", id);
     const fetchFile = async () => {
       const res = await dispatch(getFileByIdThunk({ id, type }));
       if (!res.payload?.data?.success) {

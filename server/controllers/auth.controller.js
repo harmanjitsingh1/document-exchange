@@ -91,13 +91,14 @@ export const signup = async (req, res) => {
         "welcomeUser",
         {
           username: newUser.username,
-          date: new Date(newRequest.createdAt).toLocaleString([], {
+          date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
             year: "numeric",
             month: "long",
             day: "numeric",
             hour: "2-digit",
             minute: "2-digit",
             hour12: true,
+            timeZone: "Asia/Kolkata",
           }),
         }
       );
@@ -110,13 +111,14 @@ export const signup = async (req, res) => {
       phone: newUser.phone,
       locality: newUser.locality,
       requestId: newRequest._id,
-      date: new Date(newRequest.createdAt).toLocaleString([], {
+      date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
         year: "numeric",
         month: "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
+        timeZone: "Asia/Kolkata",
       }),
     });
 
