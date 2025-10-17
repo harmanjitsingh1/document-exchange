@@ -5,12 +5,20 @@ import {
   requestFileUploadThunk,
 } from "@/store/thunks/file.thunk.js";
 import { updateUserRequests } from "@/store/slices/request.slice.js";
+import { setOpenedFile } from "../store/slices/file.slice";
 
 export const requestDownload = async (dispatch, id) => {
   try {
     const res = await dispatch(requestFileDownloadThunk(id));
-    dispatch(updateUserRequests(res.payload?.data?.request));
-
+    const request = res?.payload?.data?.request;
+    dispatch(updateUserRequests(request));
+    const fileData = {
+      ...request?.file,
+      meta: request
+        ? { reqStatus: request?.status, reqType: request?.type }
+        : { reqStatus: "approved", reqType: "upload" },
+    };
+    dispatch(setOpenedFile(fileData));
     if (res.payload?.data?.success) {
       toast.success(
         res.payload?.message ||
@@ -26,12 +34,42 @@ export const requestDownload = async (dispatch, id) => {
     }
   } catch (error) {
     console.error("Download dispatch failed:", error);
-    toast.error(
-      "Something went wrong. Please try again."
-    );
+    toast.error("Something went wrong. Please try again.");
   }
 };
-export const handleDownload = (downloadUrl, file) => {
+
+export const requestUpload = async (dispatch, fileId) => {
+  try {
+    const res = await dispatch(requestFileUploadThunk(fileId));
+    const request = res?.payload?.data?.request;
+    dispatch(updateUserRequests(request));
+    const fileData = {
+      ...request?.file,
+      meta: request
+        ? { reqStatus: request?.status, reqType: request?.type }
+        : { reqStatus: "approved", reqType: "upload" },
+    };
+    dispatch(setOpenedFile(fileData));
+    if (res.payload?.data?.success) {
+      toast.success(
+        res.payload?.message ||
+          res.payload?.data?.message ||
+          "Upload request submitted successfully."
+      );
+    } else {
+      toast.error(
+        res.payload?.message ||
+          res.payload?.data?.message ||
+          "Something went wrong. Please try again."
+      );
+    }
+  } catch (error) {
+    console.error("Upload dispatch failed:", error);
+    toast.error("Something went wrong. Please try again.");
+  }
+};
+
+export const handleDownload = async (downloadUrl, file) => {
   if (!downloadUrl) {
     toast.error("File URL not yet available. Please wait.");
     return;
@@ -70,31 +108,4 @@ export const handleDownload = (downloadUrl, file) => {
       console.error("Download failed:", error);
       toast.error("Download failed due to a network or fetch error.");
     });
-};
-
-export const requestUpload = async (dispatch, fileId) => {
-  try {
-    const res = await dispatch(requestFileUploadThunk(fileId));
-    console.log(res.payload?.data?.request);
-    dispatch(updateUserRequests(res.payload?.data?.request));
-
-    if (res.payload?.data?.success) {
-      toast.success(
-        res.payload?.message ||
-          res.payload?.data?.message ||
-          "Upload request submitted successfully."
-      );
-    } else {
-      toast.error(
-        res.payload?.message ||
-          res.payload?.data?.message ||
-          "Something went wrong. Please try again."
-      );
-    }
-  } catch (error) {
-    console.error("Upload dispatch failed:", error);
-    toast.error(
-      "Something went wrong. Please try again."
-    );
-  }
 };

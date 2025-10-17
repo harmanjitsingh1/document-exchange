@@ -208,14 +208,16 @@ const FileContent = ({ file, viewUrl }) => {
 const FileViewer = () => {
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [downloadLoading, setDownloadLoading] = useState(false);
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const type = searchParams.get("type");
 
-  const { openedFile: file } = useSelector((state) => state.files);
-  const { userRequests } = useSelector((state) => state.requests);
+  const { openedFile: file, buttonLoading } = useSelector(
+    (state) => state.files
+  );
 
   const onClose = useCallback(() => {
     if (window.history.state && window.history.state.idx > 0) {
@@ -271,6 +273,20 @@ const FileViewer = () => {
     }
   }, [file, dispatch, navigate, onClose]);
 
+  const downloadFile = async (file) => {
+      setLoadingFileId(file?._id);
+      try {
+        if (downloadUrl) {
+          handleDownload(downloadUrl, file);
+        }
+      } catch (err) {
+        console.error(err);
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setLoadingFileId(null);
+      }
+    };
+
   const GetButton = ({ status, type }) => {
     if (status === "pending" && type) {
       return (
@@ -287,8 +303,13 @@ const FileViewer = () => {
       return (
         <Button
           onClick={() => {
-            if (type === "download") requestDownload(dispatch, file._id);
-            if (type === "upload") requestUpload(dispatch, file._id);
+            if (type === "download") {
+              setDownloadLoading(true);
+              requestDownload(dispatch, file?._id).finally(() =>
+                setDownloadLoading(false)
+              );
+            }
+            if (type === "upload") requestUpload(dispatch, file?._id);
           }}
           disabled={!downloadUrl || loading}
           className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
@@ -303,7 +324,12 @@ const FileViewer = () => {
       return (
         <Button
           className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-          onClick={() => handleDownload(downloadUrl, file)}
+          onClick={() => {
+            setDownloadLoading(true);
+            downloadFile(downloadUrl, file).finally(() =>
+              setDownloadLoading(false)
+            );
+          }}
           disabled={!downloadUrl || loading}
         >
           <Download />
@@ -315,7 +341,12 @@ const FileViewer = () => {
     if (status === "approved" && type === "upload") {
       return (
         <Button
-          onClick={() => requestDownload(dispatch, file._id)}
+          onClick={() => {
+            setDownloadLoading(true);
+            requestDownload(dispatch, file?._id).finally(() =>
+              setDownloadLoading(false)
+            );
+          }}
           disabled={!downloadUrl || loading}
           className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
         >
@@ -371,7 +402,19 @@ const FileViewer = () => {
         )}
 
         <div className="p-4 flex justify-end">
-          <GetButton status={file.meta?.reqStatus} type={file.meta?.reqType} />
+          {buttonLoading || downloadLoading ? (
+            <Button
+              disabled
+              className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
+            >
+              <Loader2 className="animate-spin h-4 w-4" />
+            </Button>
+          ) : (
+            <GetButton
+              status={file.meta?.reqStatus}
+              type={file.meta?.reqType}
+            />
+          )}
         </div>
       </div>
     </div>

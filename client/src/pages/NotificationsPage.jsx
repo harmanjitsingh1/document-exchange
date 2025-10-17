@@ -26,6 +26,8 @@ export default function Notifications() {
   const { notifications, loadingInitial, loadingMore, page, hasMore } =
     useSelector((state) => state.notifications);
 
+  const { userRequests } = useSelector((state) => state.requests);
+
   const { userProfile } = useSelector((state) => state.auth);
 
   const observer = useRef();
@@ -60,13 +62,31 @@ export default function Notifications() {
     }
   };
 
+  const handleFileOpen = useCallback(
+    (req) => {
+      const foundReq = userRequests.find(
+        (r) => r?.file?._id === req?.file?._id
+      );
+      const fileData = {
+        ...req?.file,
+        meta: foundReq
+          ? { reqStatus: foundReq?.status, reqType: foundReq?.type }
+          : { reqStatus: req?.status, reqType: req?.type },
+      };
+      dispatch(setOpenedFile(fileData));
+      navigate(`/app/file-detail/${req?.file?._id}?type=${req?.type}`);
+    },
+    [dispatch, userRequests, navigate]
+  );
+
   const openRequestDetail = (req, roleFor, file) => {
     if (roleFor === "admin") navigate(`/admin/request-detail/${req._id}`);
     else if (file) {
-      let fileData = { ...file };
-      fileData.meta = { reqStatus: req.status, reqType: req.type };
-      dispatch(setOpenedFile(fileData));
-      navigate("/app/file-detail/" + file._id);
+      handleFileOpen(req);
+      // let fileData = { ...file };
+      // fileData.meta = { reqStatus: req.status, reqType: req.type };
+      // dispatch(setOpenedFile(fileData));
+      // navigate("/app/file-detail/" + file._id);
     }
   };
 

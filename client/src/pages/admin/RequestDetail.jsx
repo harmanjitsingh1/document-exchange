@@ -30,7 +30,7 @@ export default function RequestDetail() {
   );
 
   useEffect(() => {
-    if (id) {
+    if (id !== requestDetail?._id) {
       dispatch(fetchRequestByIdThunk(id));
     }
   }, [id, dispatch]);

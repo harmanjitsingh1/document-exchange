@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
@@ -30,12 +30,29 @@ export default function UserRequests() {
     }
   }, [dispatch]);
 
-  const handleFileOpen = (req) => {
-    let fileData = { ...req?.file };
-    fileData.meta = { reqStatus: req.status, reqType: req.type };
-    dispatch(setOpenedFile(fileData));
-    navigate("/app/file-detail/" + req.file?._id + `?type=${req.type}`);
-  };
+  const handleFileOpen = useCallback(
+    (req) => {
+      const foundReq = userRequests.find(
+        (r) => r?.file?._id === req?.file?._id
+      );
+      const fileData = {
+        ...req?.file,
+        meta: foundReq
+          ? { reqStatus: foundReq?.status, reqType: foundReq?.type }
+          : { reqStatus: req?.status, reqType: req?.type },
+      };
+      dispatch(setOpenedFile(fileData));
+      navigate(`/app/file-detail/${req?.file?._id}?type=${req?.type}`);
+    },
+    [dispatch, userRequests, navigate]
+  );
+
+  // (req) => {
+  //   let fileData = { ...req?.file };
+  //   fileData.meta = { reqStatus: req.status, reqType: req.type };
+  //   dispatch(setOpenedFile(fileData));
+  //   navigate("/app/file-detail/" + req.file?._id + `?type=${req.type}`);
+  // };
 
   return (
     <div className="space-y-4 py-4">

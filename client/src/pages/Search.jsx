@@ -1,16 +1,16 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
-import { resetSearch, setOpenedFile } from "@/store/slices/file.slice.js";
-import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
-import { requestDownload, handleDownload } from "@/services/file.services.js";
 import {
-  searchFilesThunk,
   getAllFilesThunk,
+  searchFilesThunk,
   fetchDownloadUrlThunk,
 } from "@/store/thunks/file.thunk.js";
+import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
+import { resetSearch, setOpenedFile } from "@/store/slices/file.slice.js";
+import { handleDownload, requestDownload } from "@/services/file.services.js";
 import {
   Clock2,
   Loader2,
@@ -35,6 +35,7 @@ function SearchPage() {
   const [loadingFileId, setLoadingFileId] = useState(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const {
     files,
     filesLoading,
@@ -46,61 +47,69 @@ function SearchPage() {
     searchHasMore,
     loadingMore,
   } = useSelector((state) => state.files);
+
   const { userRequests } = useSelector((state) => state.requests);
 
   const isSearchMode = query.trim().length > 0;
 
-  useEffect(() => {
-    if (files.length === 0) {
-      dispatch(getAllFilesThunk({ page: 1 }));
-    }
+  const listSentinelRef = useRef(null);
+  const searchSentinelRef = useRef(null);
+  const listObserverRef = useRef(null);
+  const searchObserverRef = useRef(null);
+  const debounceTimerRef = useRef(null);
 
+  useEffect(() => {
+    dispatch(getAllFilesThunk({ page: 1 }));
     dispatch(fetchUserRequestsThunk());
+
+    dispatch(resetSearch());
+
+    return () => {
+      dispatch(resetSearch());
+    };
   }, [dispatch]);
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
       if (isSearchMode) {
         dispatch(searchFilesThunk({ query, page: 1 }));
       } else {
         dispatch(resetSearch());
       }
     }, 300);
-    return () => clearTimeout(t);
+
+    return () => clearTimeout(debounceTimerRef.current);
   }, [query, isSearchMode, dispatch]);
 
-  const listSentinelRef = useRef(null);
-  const searchSentinelRef = useRef(null);
-
   useEffect(() => {
-    if (!listSentinelRef.current) return;
     const el = listSentinelRef.current;
+    if (!el) return;
 
-    const io = new IntersectionObserver(
+    if (listObserverRef.current) listObserverRef.current.disconnect();
+
+    listObserverRef.current = new IntersectionObserver(
       (entries) => {
         const first = entries[0];
-        if (
-          first.isIntersecting &&
-          !isSearchMode &&
-          !filesLoading &&
-          filesHasMore
-        ) {
+        if (first.isIntersecting && !filesLoading && filesHasMore) {
           dispatch(getAllFilesThunk({ page: filesPage + 1 }));
         }
       },
-      { rootMargin: "200px" }
+      { root: null, rootMargin: "200px", threshold: 0.1 }
     );
 
-    io.observe(el);
-    return () => io.disconnect();
+    listObserverRef.current.observe(el);
+    return () =>
+      listObserverRef.current && listObserverRef.current.disconnect();
   }, [dispatch, isSearchMode, filesLoading, filesHasMore, filesPage]);
 
-  // observer for search results
   useEffect(() => {
-    if (!searchSentinelRef.current) return;
     const el = searchSentinelRef.current;
+    if (!el) return;
 
-    const io = new IntersectionObserver(
+    if (searchObserverRef.current) searchObserverRef.current.disconnect();
+
+    searchObserverRef.current = new IntersectionObserver(
       (entries) => {
         const first = entries[0];
         if (
@@ -112,11 +121,12 @@ function SearchPage() {
           dispatch(searchFilesThunk({ query, page: searchPage + 1 }));
         }
       },
-      { rootMargin: "200px" }
+      { root: null, rootMargin: "200px", threshold: 0.1 }
     );
 
-    io.observe(el);
-    return () => io.disconnect();
+    searchObserverRef.current.observe(el);
+    return () =>
+      searchObserverRef.current && searchObserverRef.current.disconnect();
   }, [dispatch, isSearchMode, query, searchLoading, searchHasMore, searchPage]);
 
   const list = isSearchMode ? searchFiles : files;
@@ -126,6 +136,7 @@ function SearchPage() {
     : filesLoading && filesPage === 1;
 
   const formatFileSize = (bytes, decimals = 2) => {
+    if (!bytes && bytes !== 0) return "—";
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
@@ -134,34 +145,38 @@ function SearchPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
   };
 
-  const handleFileOpen = (f) => {
-    userRequests.forEach((req) => {
-      if (req?.file?._id === f?._id && req?.type === "download") {
-        let fileData = { ...f };
-        fileData.meta = { reqStatus: req?.status, reqType: req?.type };
-        dispatch(setOpenedFile(fileData));
-        navigate("/app/file-detail/" + f?._id + "?type=download");
-        return;
-      }
-    });
-    navigate("/app/file-detail/" + f?._id + "?type=download");
-  };
+  const handleFileOpen = useCallback(
+    (f) => {
+      const req = userRequests.find(
+        (r) => r?.file?._id === f?._id && r?.type === "download"
+      );
+      const fileData = {
+        ...f,
+        meta: req
+          ? { reqStatus: req.status, reqType: req.type }
+          : { reqStatus: "approved", reqType: "upload" },
+      };
+      dispatch(setOpenedFile(fileData));
+      navigate(`/app/file-detail/${req?.file?._id}?type=download`);
+    },
+    [dispatch, userRequests, navigate]
+  );
 
-  const fetchDownloadUrl = async (file) => {
-    try {
-      const data = await dispatch(fetchDownloadUrlThunk(file.fileKey));
-      if (data.payload) {
-        return data.payload;
-      } else {
+  const fetchDownloadUrl = useCallback(
+    async (file) => {
+      try {
+        const data = await dispatch(fetchDownloadUrlThunk(file.fileKey));
+        if (data && data.payload) return data.payload;
+        toast.error("Failed to retrieve file download link.");
+        return null;
+      } catch (err) {
+        console.error("fetchDownloadUrl error:", err);
         toast.error("Failed to retrieve file download link.");
         return null;
       }
-    } catch (error) {
-      toast.error("Something went wrong. Please try again.");
-      console.error("Failed to fetch file:", error);
-      return null;
-    }
-  };
+    },
+    [dispatch]
+  );
 
   const downloadFile = async (file) => {
     setLoadingFileId(file._id);
@@ -170,9 +185,9 @@ function SearchPage() {
       if (url) {
         handleDownload(url, file);
       }
-    } catch (error) {
+    } catch (err) {
+      console.error(err);
       toast.error("Something went wrong. Please try again.");
-      return null;
     } finally {
       setLoadingFileId(null);
     }
@@ -215,7 +230,7 @@ function SearchPage() {
             dispatch(fetchUserRequestsThunk());
           }}
           className={`cursor-pointer ${
-            (filesLoading || searchLoading) && "animate-spin"
+            filesLoading || searchLoading ? "animate-spin" : ""
           }`}
         />
       </div>
@@ -247,9 +262,11 @@ function SearchPage() {
                     Uploaded by <b>{f?.uploadedBy?.username || "user"}</b>
                   </p>
                 </div>
+
                 <p className="text-sm text-gray-600 mb-3">
                   <b>Tags:</b> {f?.tags?.join(", ") || "—"}
                 </p>
+
                 <div className="flex gap-2">
                   <Button
                     onClick={() => handleFileOpen(f)}
@@ -274,33 +291,31 @@ function SearchPage() {
                     </Button>
                   ) : userRequests.some(
                       (req) =>
-                        req?.file._id === f?._id &&
+                        req?.file?._id === f?._id &&
                         req?.type === "download" &&
                         req?.status === "approved"
                     ) ? (
-                    <>
-                      <Button
-                        onClick={() => downloadFile(f)}
-                        disabled={loadingFileId === f?._id}
-                        className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
-                      >
-                        {loadingFileId === f?._id ? (
-                          <Loader2 className="animate-spin h-4 w-4" />
-                        ) : (
-                          <>
-                            <Download />
-                            Download File
-                          </>
-                        )}
-                      </Button>
-                    </>
+                    <Button
+                      onClick={() => downloadFile(f)}
+                      disabled={loadingFileId === f?._id}
+                      className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
+                    >
+                      {loadingFileId === f?._id ? (
+                        <Loader2 className="animate-spin h-4 w-4" />
+                      ) : (
+                        <>
+                          <Download />
+                          Download File
+                        </>
+                      )}
+                    </Button>
                   ) : (
                     <Button
                       onClick={() => {
                         setLoadingFileId(f?._id);
-                        requestDownload(dispatch, f?._id).finally(() => {
-                          setLoadingFileId(null);
-                        });
+                        requestDownload(dispatch, f?._id).finally(() =>
+                          setLoadingFileId(null)
+                        );
                       }}
                       disabled={loadingFileId === f?._id}
                       className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
@@ -327,6 +342,8 @@ function SearchPage() {
                 <span>Loading more…</span>
               </div>
             )}
+
+            {/* sentinel for infinite scroll (choose which one based on mode) */}
             <div
               ref={isSearchMode ? searchSentinelRef : listSentinelRef}
               className="h-6 w-full"
@@ -337,4 +354,5 @@ function SearchPage() {
     </main>
   );
 }
+
 export default SearchPage;
