@@ -29,7 +29,6 @@ export default function RequestDetail() {
     (state) => state.requests
   );
 
-
   useEffect(() => {
     if (id) {
       dispatch(fetchRequestByIdThunk(id));
@@ -81,7 +80,7 @@ export default function RequestDetail() {
     if (window.history.state && window.history.state.idx > 0) {
       navigate(-1);
     } else {
-      navigate("/admin");
+      navigate("/admin/requests");
     }
   };
 
@@ -254,7 +253,7 @@ export default function RequestDetail() {
                   variant="outline"
                   size="sm"
                   className="mt-4"
-                  onClick={handleFileOpen.bind(this, requestDetail.file)}
+                  onClick={() => handleFileOpen(requestDetail.file)}
                 >
                   Open File
                 </Button>

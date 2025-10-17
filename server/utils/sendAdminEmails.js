@@ -11,8 +11,11 @@ export const sendAdminEmails = async (
     if (!admins.length) {
       return;
     }
+
     for (const admin of admins) {
-      await sendEmail(admin.email, subject, templateName, variables);
+      if (variables.me.toString() !== admin._id.toString()) {
+        await sendEmail(admin.email, subject, templateName, variables);
+      }
     }
   } catch (err) {
     console.error("Error sending admin notifications:", err.message);

@@ -5,7 +5,7 @@ export const fileRejected = ({
   type,
   reason = "Not specified",
 }) => {
-  const link = `${process.env.CLIENT_URI}/app/file-detail/${fileId}`;
+  const link = `${process.env.CLIENT_URI}/app/file-detail/${fileId}?type=${type}`;
   const reqType = type === "upload" ? "Upload" : "Download";
   return `<!DOCTYPE html>
 <html>

@@ -1,5 +1,5 @@
 export const fileApproved = ({ username, type, fileName, fileId }) => {
-  const link = `${process.env.CLIENT_URI}/app/file-detail/${fileId}`;
+  const link = `${process.env.CLIENT_URI}/app/file-detail/${fileId}?type=${type}`;
   const reqType = type === "upload" ? "Upload" : "Download";
   return `<!DOCTYPE html>
 <html>

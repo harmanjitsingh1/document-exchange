@@ -8,6 +8,7 @@ import {
   getAllFiles,
   getFileById,
   generateDownloadRequest,
+  generateUploadRequest,
 } from "../controllers/file.controller.js";
 
 const router = express.Router();
@@ -19,5 +20,6 @@ router.get("/get-download-url", isAuthenticated, getDownloadUrl);
 router.get("/search", isAuthenticated, searchFiles);
 router.get("/detail/:fileId", isAuthenticated, getFileById);
 router.get("/download/:fileId", isAuthenticated, generateDownloadRequest);
+router.get("/upload/:fileId", isAuthenticated, generateUploadRequest);
 
 export default router;

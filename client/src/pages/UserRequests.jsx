@@ -12,6 +12,7 @@ import {
   Download,
   Upload,
   ChevronLeft,
+  RefreshCw,
 } from "lucide-react";
 
 export default function UserRequests() {
@@ -21,31 +22,44 @@ export default function UserRequests() {
   const { userRequests, loading, error } = useSelector(
     (state) => state.requests
   );
+  const { userProfile } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    dispatch(fetchUserRequestsThunk());
+    if (userRequests.length === 0) {
+      dispatch(fetchUserRequestsThunk());
+    }
   }, [dispatch]);
 
-  const handleFileOpen = (f, s) => {
-    let fileData = {...f};
-    fileData.meta = { status: s };
+  const handleFileOpen = (req) => {
+    let fileData = { ...req?.file };
+    fileData.meta = { reqStatus: req.status, reqType: req.type };
     dispatch(setOpenedFile(fileData));
-    navigate("/app/file-detail/" + f._id);
+    navigate("/app/file-detail/" + req.file?._id + `?type=${req.type}`);
   };
 
   return (
     <div className="space-y-4 py-4">
       {/* Header */}
-      <div className="flex items-center gap-2">
-        <div
-          className="h-10 w-10 flex items-center justify-center cursor-pointer"
-          onClick={() => {
-            navigate("/admin");
-          }}
-        >
-          <ChevronLeft size={26} />
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div
+            className="h-10 w-10 flex items-center justify-center cursor-pointer"
+            onClick={() => {
+              navigate("/admin");
+            }}
+          >
+            <ChevronLeft size={26} />
+          </div>
+          <h2 className="text-xl font-bold">My Requests</h2>
         </div>
-        <h2 className="text-xl font-bold">My Requests</h2>
+
+        <RefreshCw
+          size={24}
+          onClick={() => {
+            dispatch(fetchUserRequestsThunk());
+          }}
+          className={`cursor-pointer mx-4 ${loading && "animate-spin"}`}
+        />
       </div>
 
       {/* Loading skeleton */}
@@ -72,51 +86,53 @@ export default function UserRequests() {
       {!loading && userRequests?.length > 0 && (
         <div className="space-y-3  pb-20">
           {userRequests.map((req, idx) => {
-            return (
-              <div
-                key={idx}
-                onClick={handleFileOpen.bind(this, req.file, req.status)}
-                className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
-              >
-                <div className="flex items-center justify-center h-10 w-10 bg-gray-100 rounded-full">
-                  <RenderIcon type={req.type} status={req.status} />
-                </div>
-                <div className="flex flex-col flex-1 truncate">
-                  <h3 className="text-sm font-semibold text-gray-800 truncate">
-                    {req.file?.originalName}
-                    {req.type === "account" && "Account Request."}
-                  </h3>
+            if (
+              req?.user?._id?.toString() === userProfile?._id.toString() ||
+              req?.user.toString() === userProfile?._id.toString()
+            )
+              return (
+                <div
+                  key={idx}
+                  onClick={() => handleFileOpen(req)}
+                  className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
+                >
+                  <div className="flex items-center justify-center h-10 w-10 bg-gray-100 rounded-full">
+                    <RenderIcon type={req.type} status={req.status} />
+                  </div>
+                  <div className="flex flex-col flex-1 truncate">
+                    <h3 className="text-sm font-semibold text-gray-800 truncate">
+                      {req.file?.originalName}
+                      {req.type === "account" && "Account Request."}
+                    </h3>
 
-                  <p className="text-sm text-gray-600 truncate">
-                    {req.status === "pending"
-                      ? `Your ${req.type} request is pending.`
-                      : `Your ${req.type} request has been ${req.status}.`}
-                  </p>
-                  <span className="text-xs text-gray-400 mt-1">
-                    {new Date(req.createdAt).toLocaleString([], {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    })}
-                  </span>
+                    <p className="text-sm text-gray-600 truncate">
+                      {req.status === "pending"
+                        ? `Your ${req.type} request is pending.`
+                        : `Your ${req.type} request has been ${req.status}.`}
+                    </p>
+                    <span className="text-xs text-gray-400 mt-1">
+                      {new Date(req.createdAt).toLocaleString([], {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      })}
+                    </span>
+                  </div>
+                  <div>
+                    <StatusBadge status={req.status} />
+                  </div>
                 </div>
-                <div>
-                  <StatusBadge status={req.status} />
-                </div>
-              </div>
-            );
+              );
           })}
         </div>
       )}
 
       {/* Empty state */}
       {!loading && userRequests?.length === 0 && (
-        <p className="text-gray-500 text-center mt-40 ">
-          No requests found.
-        </p>
+        <p className="text-gray-500 text-center mt-40 ">No requests found.</p>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -8,7 +8,11 @@ import {
   getFileByIdThunk,
 } from "@/store/thunks/file.thunk.js";
 import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
-import { requestDownload, handleDownload } from "@/services/file.services.js";
+import {
+  requestDownload,
+  handleDownload,
+  requestUpload,
+} from "@/services/file.services.js";
 import {
   Loader2,
   X,
@@ -201,12 +205,14 @@ const FileContent = ({ file, viewUrl }) => {
   );
 };
 
-const FileViewer = ({ status, mode }) => {
+const FileViewer = () => {
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
+  const type = searchParams.get("type");
 
   const { openedFile: file } = useSelector((state) => state.files);
   const { userRequests } = useSelector((state) => state.requests);
@@ -224,22 +230,24 @@ const FileViewer = ({ status, mode }) => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (!file && id) {
-      const fetchFile = async () => {
-        const res = await dispatch(getFileByIdThunk(id));
-        if (!res.payload?.data?.success) {
-          toast.error(
-            res.payload?.data?.message ||
-              res.payload?.message ||
-              "Failed to fetch file details."
-          );
-          onClose();
-        }
-      };
-      fetchFile();
-      return;
-    }
+    if (file) return;
+    console.log("Fetching file details for ID:", id);
+    const fetchFile = async () => {
+      const res = await dispatch(getFileByIdThunk({ id, type }));
+      if (!res.payload?.data?.success) {
+        toast.error(
+          res.payload?.data?.message ||
+            res.payload?.message ||
+            "Failed to fetch file details."
+        );
+        onClose();
+      }
+    };
+    if (id) fetchFile();
+  }, [id, dispatch, onClose]);
 
+  useEffect(() => {
+    if (!file) return;
     const fetchDownloadUrl = async () => {
       setLoading(true);
       try {
@@ -259,8 +267,64 @@ const FileViewer = ({ status, mode }) => {
       }
     };
 
-    fetchDownloadUrl();
+    if (file) {
+      fetchDownloadUrl();
+    }
   }, [file, dispatch, navigate, onClose]);
+
+  const GetButton = ({ status, type }) => {
+    if (status === "pending" && type) {
+      return (
+        <Button
+          disabled
+          className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
+        >
+          <Clock2 />
+          Request Pending...
+        </Button>
+      );
+    }
+    if (status === "rejected" && type) {
+      return (
+        <Button
+          onClick={() => {
+            if (type === "download") requestDownload(dispatch, file._id);
+            if (type === "upload") requestUpload(dispatch, file._id);
+          }}
+          disabled={!downloadUrl || loading}
+          className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
+        >
+          <RotateCw />
+          Request to {type === "download" ? "Download" : "Upload"} Again
+        </Button>
+      );
+    }
+
+    if (status === "approved" && type === "download") {
+      return (
+        <Button
+          className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
+          onClick={() => handleDownload(downloadUrl, file)}
+          disabled={!downloadUrl || loading}
+        >
+          <Download />
+          Download File
+        </Button>
+      );
+    }
+
+    if (status === "approved" && type === "upload") {
+      return (
+        <Button
+          onClick={() => requestDownload(dispatch, file._id)}
+          disabled={!downloadUrl || loading}
+          className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
+        >
+          Request Download
+        </Button>
+      );
+    }
+  };
 
   if (!file) {
     return (
@@ -278,13 +342,13 @@ const FileViewer = ({ status, mode }) => {
       >
         <div className="p-4 border-b flex justify-between items-center gap-3">
           <div>
-            {file.meta?.status === "pending" && (
+            {file.meta?.reqStatus === "pending" && (
               <Clock2 size={24} className="text-yellow-500" />
             )}
-            {file.meta?.status === "approved" && (
+            {file.meta?.reqStatus === "approved" && (
               <CheckCircle2 size={24} className="text-emerald-500" />
             )}
-            {file.meta?.status === "rejected" && (
+            {file.meta?.reqStatus === "rejected" && (
               <XCircle size={24} className="text-red-500" />
             )}
           </div>
@@ -307,78 +371,9 @@ const FileViewer = ({ status, mode }) => {
           </div>
         )}
 
-        {file.status === "approved" && (
-          <div className="p-4 flex justify-end">
-            {/* {userRequests.some(
-              (req) =>
-                req.file._id === file._id &&
-                req.type === "download" &&
-                req.status === "pending"
-            ) ? (
-              <Button
-                disabled
-                className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-              >
-                <Clock2 />
-                Request Pending...
-              </Button>
-            ) : userRequests.some(
-                (req) =>
-                  req.file._id === file._id &&
-                  req.type === "download" &&
-                  req.status === "approved"
-              ) ? (
-              <>
-                <Button
-                  onClick={handleDownload.bind(this, downloadUrl, file)}
-                  disabled={!downloadUrl || loading}
-                  className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-                >
-                  <Download />
-                  Download File
-                </Button>
-              </>
-            ) : (
-              <Button
-                onClick={requestDownload.bind(this, dispatch, file._id)}
-                disabled={!downloadUrl || loading}
-                className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-              >
-                Request Download
-              </Button>
-            )} */}
-
-            {file.meta?.status === "approved" ? (
-              <Button
-                className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-                onClick={handleDownload.bind(this, downloadUrl, file)}
-                disabled={!downloadUrl || loading}
-              >
-                <Download />
-                Download File
-              </Button>
-            ) : file.meta?.status === "pending" ? (
-              <Button
-                disabled
-                className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-              >
-                <Clock2 />
-                Request Pending...
-              </Button>
-            ) : file.meta?.status === "rejected" ? (
-              <Button
-                onClick={requestDownload.bind(this, dispatch, file._id)}
-                disabled={!downloadUrl || loading}
-                className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
-              >
-                <RotateCw />
-                Request Download
-              </Button>
-            ) : (
-              ""
-            )}
-          </div>
-        )}
+        <div className="p-4 flex justify-end">
+          <GetButton status={file.meta?.reqStatus} type={file.meta?.reqType} />
+        </div>
       </div>
     </div>
   );

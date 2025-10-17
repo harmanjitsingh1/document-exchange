@@ -72,6 +72,7 @@ export const saveMetadata = async (req, res) => {
     });
 
     await sendAdminEmails("New File Uploaded by User", "fileRequest", {
+      me: req.user?._id,
       username: req.user?.username,
       type: "upload",
       fileName: data.originalName,
@@ -189,6 +190,8 @@ export const searchFiles = async (req, res) => {
 export const getFileById = async (req, res) => {
   try {
     const { fileId } = req.params;
+    const { type } = req.query;
+
     const file = await File.findOne({
       _id: fileId,
     }).populate("uploadedBy", "username email");
@@ -199,17 +202,34 @@ export const getFileById = async (req, res) => {
         .json({ success: false, message: "File not found" });
     }
 
-    if (file.status === "approved") {
-      return res.json({ success: true, data: file });
+    const reqFilter = { file: fileId, user: req.user?._id };
+    if (!type) {
+      type =
+        file.uploadedBy?._id.toString() === req.user?._id.toString()
+          ? "upload"
+          : "download";
     }
 
-    if (file.status !== "approved" && req.user?.role !== "admin") {
+    const request = await Request.findOne(reqFilter)
+      .sort({ createdAt: -1 })
+      .limit(1);
+
+    const meta = {
+      reqStatus: request?.status,
+      reqType: request?.type,
+    };
+
+    if (
+      file.status !== "approved" &&
+      req.user?.role !== "admin" &&
+      file.uploadedBy?._id.toString() !== req.user?._id.toString()
+    ) {
       return res
         .status(404)
         .json({ success: false, message: "File not found" });
     }
 
-    return res.json({ success: true, data: file });
+    return res.json({ success: true, data: { ...file.toObject(), meta } });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -242,6 +262,7 @@ export const generateDownloadRequest = async (req, res) => {
     });
 
     await sendAdminEmails("User Requested to Download a File.", "fileRequest", {
+      me: req.user?._id,
       username: req.user?.username,
       type: "download",
       fileName: file.originalName,
@@ -266,6 +287,61 @@ export const generateDownloadRequest = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to generate download request.",
+    });
+  }
+};
+
+export const generateUploadRequest = async (req, res) => {
+  try {
+    const { fileId } = req.params;
+    if (!fileId) return res.status(400).json({ message: "Invalid file ID." });
+    const file = await File.findOne({ _id: fileId });
+    if (!file) {
+      return res
+        .status(404)
+        .json({ success: false, message: "File not found" });
+    }
+
+    const newRequest = await Request.create({
+      user: req.user?._id,
+      file,
+      type: "upload",
+      status: "pending",
+    });
+
+    await createNotification({
+      user: req.user?._id,
+      roleFor: "admin",
+      type: "upload",
+      message: `${req.user?.username} requested to upload a file.`,
+      request: newRequest._id,
+    });
+
+    await sendAdminEmails("User Requested to Reupload a File.", "fileRequest", {
+      username: req.user?.username,
+      type: "upload",
+      fileName: file.originalName,
+      requestId: newRequest._id,
+      date: new Date(newRequest.createdAt).toLocaleString([], {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      }),
+    });
+
+    res.json({
+      success: true,
+      message: "Upload request sent. You will be notified once approved.",
+      request: newRequest,
+    });
+  } catch (error) {
+    console.error("Generate upload request error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to generate upload request.",
     });
   }
 };

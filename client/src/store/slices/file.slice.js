@@ -7,6 +7,7 @@ import {
   getAllFilesThunk,
   getFileByIdThunk,
   requestFileDownloadThunk,
+  requestFileUploadThunk,
 } from "../thunks/file.thunk.js";
 
 const initialState = {
@@ -147,6 +148,19 @@ const filesSlice = createSlice({
 
       })
       .addCase(requestFileDownloadThunk.rejected, (state, action) => {
+        state.buttonLoading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(requestFileUploadThunk.pending, (state) => {
+        state.buttonLoading = true;
+        state.error = null;
+      })
+      .addCase(requestFileUploadThunk.fulfilled, (state, action) => {
+        state.buttonLoading = false;
+
+      })
+      .addCase(requestFileUploadThunk.rejected, (state, action) => {
         state.buttonLoading = false;
         state.error = action.payload;
       })

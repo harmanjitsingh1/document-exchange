@@ -136,8 +136,14 @@ function SearchPage() {
   };
 
   const handleFileOpen = (f) => {
-    dispatch(setOpenedFile(f));
-    navigate("/app/file-detail/" + f._id);
+    userRequests.some((req) => {
+      if (req.file._id === f._id && req.type === "download") {
+        let fileData = { ...f };
+        fileData.meta = { reqStatus: req.status, reqType: req.type };
+        dispatch(setOpenedFile(fileData));
+        navigate("/app/file-detail/" + f._id);
+      }
+    });
   };
 
   const fetchDownloadUrl = async (file) => {
@@ -245,7 +251,7 @@ function SearchPage() {
                 </p>
                 <div className="flex gap-2">
                   <Button
-                    onClick={handleFileOpen.bind(this, f)}
+                    onClick={() => handleFileOpen(f)}
                     className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
                   >
                     <ExternalLink />
@@ -273,7 +279,7 @@ function SearchPage() {
                     ) ? (
                     <>
                       <Button
-                        onClick={downloadFile.bind(this, f)}
+                        onClick={() => downloadFile(f)}
                         disabled={loadingFileId === f._id}
                         className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
                       >

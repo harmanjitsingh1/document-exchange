@@ -87,7 +87,7 @@ export const signup = async (req, res) => {
     if (newUser.email) {
       await sendEmail(
         newUser.email,
-        "Welcome to xCHnG • Your account is under review",
+        "Welcome to xCHnG - Your account is under review",
         "welcomeUser",
         {
           username: newUser.username,
@@ -104,6 +104,7 @@ export const signup = async (req, res) => {
     }
 
     await sendAdminEmails("New User Registered on xCHnG", "newUser", {
+      me: newUser._id,
       username: newUser.username,
       email: newUser.email,
       phone: newUser.phone,

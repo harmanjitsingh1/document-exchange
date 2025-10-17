@@ -101,9 +101,9 @@ export const getAllFilesThunk = createAsyncThunk(
 
 export const getFileByIdThunk = createAsyncThunk(
   "file/fetchById",
-  async (id, { rejectWithValue }) => {
+  async ({id, type}, { rejectWithValue }) => {
     try {
-      const data = await API.get(`/file/detail/${id}`, {
+      const data = await API.get(`/file/detail/${id}?type=${type}`, {
         withCredentials: true,
       });
       return data;
@@ -120,6 +120,22 @@ export const requestFileDownloadThunk = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     try {
       const data = await API.get(`/file/download/${id}`, {
+        withCredentials: true,
+      });
+      return data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data || "Failed to fetch file"
+      );
+    }
+  }
+);
+
+export const requestFileUploadThunk = createAsyncThunk(
+  "file/requestUpload",
+  async (id, { rejectWithValue }) => {
+    try {
+      const data = await API.get(`/file/upload/${id}`, {
         withCredentials: true,
       });
       return data;

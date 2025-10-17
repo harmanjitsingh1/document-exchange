@@ -5,7 +5,6 @@ import { fetchNotificationsThunk } from "@/store/thunks/notification.thunk";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { setOpenedFile } from "@/store/slices/file.slice.js";
-
 import {
   ArrowLeft,
   CheckCircle2,
@@ -17,6 +16,7 @@ import {
   CloudCheck,
   CloudUpload,
   CloudOff,
+  RefreshCw,
 } from "lucide-react";
 
 export default function Notifications() {
@@ -31,7 +31,9 @@ export default function Notifications() {
   const observer = useRef();
 
   useEffect(() => {
-    dispatch(fetchNotificationsThunk({ page: 1 }));
+    if (notifications.length === 0) {
+      dispatch(fetchNotificationsThunk({ page: 1 }));
+    }
   }, [dispatch]);
 
   const lastNotiRef = useCallback(
@@ -58,10 +60,12 @@ export default function Notifications() {
     }
   };
 
-  const openRequestDetail = (id, roleFor, file) => {
-    if (roleFor === "admin") navigate(`/admin/request-detail/${id}`);
+  const openRequestDetail = (req, roleFor, file) => {
+    if (roleFor === "admin") navigate(`/admin/request-detail/${req._id}`);
     else if (file) {
-      dispatch(setOpenedFile(file));
+      let fileData = { ...file };
+      fileData.meta = { reqStatus: req.status, reqType: req.type };
+      dispatch(setOpenedFile(fileData));
       navigate("/app/file-detail/" + file._id);
     }
   };
@@ -70,14 +74,27 @@ export default function Notifications() {
     <div>
       {/* Header */}
       <header className="z-10 fixed top-0 left-0 w-full">
-        <div className="flex items-center gap-3 sm:px-4 p-2 bg-primary border-b shadow w-full max-w-3xl mx-auto">
-          <div
-            onClick={goBack}
-            className="flex items-center gap-1 p-3 text-sm font-medium text-white cursor-pointer"
-          >
-            <ArrowLeft className="h-6 w-6" />
+        <div className="flex items-center justify-between bg-primary border-b shadow w-full max-w-3xl mx-auto">
+          <div className="flex items-center gap-3 sm:px-4 p-2">
+            <div
+              onClick={goBack}
+              className="flex items-center gap-1 p-3 text-sm font-medium text-white cursor-pointer"
+            >
+              <ArrowLeft className="h-6 w-6" />
+            </div>
+            <h2 className="text-xl font-semibold text-white">Notifications</h2>
           </div>
-          <h2 className="text-xl font-semibold text-white">Notifications</h2>
+
+          <RefreshCw
+            size={22}
+            color="white"
+            onClick={() => {
+              dispatch(fetchNotificationsThunk({ page: 1 }));
+            }}
+            className={`cursor-pointer mr-6 ${
+              (loadingInitial || loadingMore) && "animate-spin"
+            }`}
+          />
         </div>
       </header>
 
@@ -116,7 +133,7 @@ export default function Notifications() {
                   key={noti._id}
                   onClick={() =>
                     openRequestDetail(
-                      noti.request?._id,
+                      noti.request,
                       noti.roleFor,
                       noti.request?.file
                     )
@@ -146,7 +163,9 @@ export default function Notifications() {
                           : noti.request?.file?.originalName}
                       </h3>
                     )}
-                    <p className="text-sm text-gray-600 truncate">{noti.message}</p>
+                    <p className="text-sm text-gray-600 truncate">
+                      {noti.message}
+                    </p>
                     <span className="text-xs text-gray-400 mt-1 truncate">
                       {new Date(noti.createdAt).toLocaleString([], {
                         year: "numeric",
@@ -206,11 +225,11 @@ const RequestIcon = ({ type, status }) => {
 
     //defaults
     case status === "pending":
-        return <Clock2 className="h-6 w-6 text-yellow-500" />;
-      case status === "approved":
-        return <CheckCircle2 className="h-6 w-6 text-emerald-500" />;
-      case status === "rejected":
-        return <XCircle className="h-6 w-6 text-red-500" />;
+      return <Clock2 className="h-6 w-6 text-yellow-500" />;
+    case status === "approved":
+      return <CheckCircle2 className="h-6 w-6 text-emerald-500" />;
+    case status === "rejected":
+      return <XCircle className="h-6 w-6 text-red-500" />;
   }
 };
 

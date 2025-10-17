@@ -1,6 +1,9 @@
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
-import { requestFileDownloadThunk } from "@/store/thunks/file.thunk.js";
+import {
+  requestFileDownloadThunk,
+  requestFileUploadThunk,
+} from "@/store/thunks/file.thunk.js";
 import { updateUserRequests } from "@/store/slices/request.slice.js";
 
 export const requestDownload = async (dispatch, id) => {
@@ -24,7 +27,7 @@ export const requestDownload = async (dispatch, id) => {
   } catch (error) {
     console.error("Download dispatch failed:", error);
     toast.error(
-      "A critical error occurred. Please check your connection or try again."
+      "Something went wrong. Please try again."
     );
   }
 };
@@ -67,4 +70,31 @@ export const handleDownload = (downloadUrl, file) => {
       console.error("Download failed:", error);
       toast.error("Download failed due to a network or fetch error.");
     });
+};
+
+export const requestUpload = async (dispatch, fileId) => {
+  try {
+    const res = await dispatch(requestFileUploadThunk(fileId));
+    console.log(res.payload?.data?.request);
+    dispatch(updateUserRequests(res.payload?.data?.request));
+
+    if (res.payload?.data?.success) {
+      toast.success(
+        res.payload?.message ||
+          res.payload?.data?.message ||
+          "Upload request submitted successfully."
+      );
+    } else {
+      toast.error(
+        res.payload?.message ||
+          res.payload?.data?.message ||
+          "Something went wrong. Please try again."
+      );
+    }
+  } catch (error) {
+    console.error("Upload dispatch failed:", error);
+    toast.error(
+      "Something went wrong. Please try again."
+    );
+  }
 };
