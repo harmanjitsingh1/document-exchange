@@ -15,18 +15,21 @@ export default function Auth() {
 
         {/* CTA Buttons */}
         <div className="flex w-full flex-col gap-3">
-          <Link to="/register" className="w-full">
-            <Button className="w-full rounded-xl py-6 text-lg  cursor-pointer" size="lg">
-              Get Started
+          <Link to="/login" className="w-full">
+            <Button
+              className="w-full rounded-xl py-6 text-lg  cursor-pointer"
+              size="lg"
+            >
+              Login
             </Button>
           </Link>
-          <Link to="/login" className="w-full">
+          <Link to="/register" className="w-full">
             <Button
               variant="outline"
               size="lg"
               className="w-full rounded-xl py-6 text-lg  cursor-pointer"
             >
-              Login
+              User Registration
             </Button>
           </Link>
         </div>

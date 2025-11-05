@@ -1,6 +1,6 @@
 import User from "../models/user.model.js";
 
-export const findAdmin = async (req, res) => {
+export const findUser = async (req, res) => {
   try {
     const { identifier } = req.body;
     if (!identifier)
@@ -9,7 +9,11 @@ export const findAdmin = async (req, res) => {
         .json({ success: false, message: "Identifier required" });
 
     const user = await User.findOne({
-      $or: [{ email: identifier }, { username: identifier }],
+      $or: [
+        { email: identifier },
+        { phone: identifier },
+        { username: identifier },
+      ],
     }).select("-password");
     if (!user) {
       return res
@@ -26,17 +30,10 @@ export const findAdmin = async (req, res) => {
   }
 };
 
-export const addNewAdmin = async (req, res) => {
+export const findUserById = async (req, res) => {
   try {
-    const { identifier } = req.body;
-    if (!identifier)
-      return res
-        .status(400)
-        .json({ success: false, message: "Identifier required" });
-
-    const user = await User.findOne({
-      $or: [{ email: identifier }, { username: identifier }],
-    }).select("-password");
+    const { userId } = req.params;
+    const user = await User.findById(userId).select("-password");
 
     if (!user) {
       return res
@@ -44,23 +41,52 @@ export const addNewAdmin = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
-    if (user.role === "admin") {
+    res.json({ success: true, user });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const saveUserChanges = async (req, res) => {
+  try {
+    const { userId, username, email, phone, locality, role, status } = req.body;
+    if (!userId || !username || !phone || !locality || !role || !status)
       return res
         .status(400)
-        .json({ success: false, message: "User is already an admin" });
+        .json({ success: false, message: "All fields are required." });
+
+    if (email && (await User.findOne({ email, _id: { $ne: userId } }))) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Email already exists." });
     }
 
-    user.role = "admin";
-    await user.save();
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        username,
+        email,
+        phone,
+        locality,
+        role,
+        status,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("-password");
 
-    const updatedUser = await User.findOne({
-      $or: [{ email: identifier }, { username: identifier }],
-    }).select("-password");
+    if (!updatedUser) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
 
     return res.json({
       success: true,
-      message: "Admin added successfully",
-      user: updatedUser,
+      message: "User updated successfully.",
+      updatedUser,
     });
   } catch (err) {
     res.status(500).json({ msg: "Server error", error: err.message });

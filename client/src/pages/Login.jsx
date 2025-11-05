@@ -29,7 +29,7 @@ export default function Login() {
   const validateFields = () => {
     const { identifier, password } = formData;
     const errors = {};
-    if (!identifier) errors.identifier = "Enter username or phone.";
+    if (!identifier) errors.identifier = "Enter username, email or phone.";
     if (!password) errors.password = "Password is required";
     return errors;
   };
@@ -67,13 +67,11 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-6">
       <div className="w-full max-w-sm flex flex-col items-center space-y-8">
-        {/* Title + Subtext */}
         <div className="text-center space-y-1">
           <h2 className="text-3xl font-bold text-gray-900">Welcome Back</h2>
           <p className="text-gray-500">Login to continue your journey</p>
         </div>
 
-        {/* Form */}
         <form
           className="flex w-full flex-col space-y-4"
           autoComplete="on"
@@ -81,11 +79,11 @@ export default function Login() {
         >
           <div className="flex flex-col">
             <Label className="text-sm text-gray-800 mb-1 px-2">
-              Username or Phone
+              Username / Email / Phone
             </Label>
             <Input
               type="text"
-              placeholder="Enter username or phone"
+              placeholder="Enter username, email, or phone"
               name="identifier"
               autoComplete="username"
               value={formData.identifier}

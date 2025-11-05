@@ -1,12 +1,24 @@
-import { useEffect } from "react";
-import { ShieldAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ShieldAlert, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { Card, CardContent } from "@/components/ui/card";
-import { setUser } from "../store/slices/user.slice";
-
+import { clearUser, setUser } from "@/store/slices/user.slice";
+import { logoutUserThunk } from "../store/thunks/user.thunk";
+import toast from "react-hot-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog";
 
 export default function PendingApproval() {
+  const [showDialog, setShowDialog] = useState(false);
   const { userProfile } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -20,10 +32,28 @@ export default function PendingApproval() {
       navigate("/app/home", { replace: true });
       return;
     }
-  }, [ userProfile, dispatch, navigate]);
+  }, [userProfile, dispatch, navigate]);
+
+  const handleLogout = async () => {
+    const data = await dispatch(logoutUserThunk());
+    if (data?.payload?.success) {
+      dispatch(clearUser());
+      toast.success(data?.payload?.message || "Logout successful!");
+      navigate("/");
+    } else {
+      toast.error(data?.payload?.message || "Logout failed.");
+    }
+  };
 
   return (
-    <div className="flex items-center justify-center min-h-screen px-4">
+    <div className="flex items-center justify-center min-h-screen px-4 relative">
+      <div
+        className="absolute top-4 right-4 flex items-center gap-2 cursor-pointer"
+        onClick={() => setShowDialog(true)}
+      >
+        <LogOut />
+        Logout
+      </div>
       <Card className="w-full max-w-md shadow-md rounded-2xl border bg-white">
         <CardContent className="flex flex-col items-center text-center p-8">
           <div className="flex items-center justify-center w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 mb-6">
@@ -47,6 +77,25 @@ export default function PendingApproval() {
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog open={showDialog} onOpenChange={setShowDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Confirm Logout
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to logout?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction className="bg-red-500" onClick={handleLogout}>
+              Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

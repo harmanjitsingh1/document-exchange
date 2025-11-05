@@ -29,6 +29,8 @@ import AuthRoute from "./context/AuthRoutes";
 import AdminPanel from "./pages/admin/AdminPanel";
 import FileViewer from "@/pages/FileViewer";
 import UserRequests from "@/pages/UserRequests";
+import FindUser from "./pages/admin/FindUser";
+import EditUserDetails from "./pages/admin/EditUserDetails";
 
 const router = createBrowserRouter([
   {
@@ -77,6 +79,8 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <AdminPanel /> },
               { path: "requests/:status", element: <RequestsList /> },
+              { path: "users", element: <FindUser /> },
+              { path: "users/:id/edit", element: <EditUserDetails /> },
             ],
           },
           { path: "request-detail/:id", element: <RequestDetail /> },

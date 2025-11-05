@@ -14,7 +14,7 @@ export default function RequestsList() {
 
   useEffect(() => {
     if (requests.length === 0) {
-      dispatch(fetchRequestsThunk(status));
+      dispatch(fetchRequestsThunk(status && ""));
     }
   }, [dispatch]);
 
@@ -35,7 +35,7 @@ export default function RequestsList() {
           <ChevronLeft size={26} />
         </div>
         <h2 className="text-xl font-bold">
-          {status[0].toUpperCase() + status.slice(1)} Requests
+          {status && status[0].toUpperCase() + status.slice(1)} Requests
         </h2>
       </div>
 

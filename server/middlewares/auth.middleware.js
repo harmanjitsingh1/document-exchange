@@ -19,12 +19,12 @@ export const isAuthenticated = async (req, res, next) => {
     const secret = (process.env.JWT_SECRET || "").trim();
     const decoded = jwt.verify(token, secret);
 
-    const user = await User.findById(decoded.id);
+    const user = await User.findById(decoded.id).select("-password");
 
-    if (!user){
+    if (!user) {
       return res
-       .status(401)
-       .json({ success: false, message: "Unauthorized. Please login." });
+        .status(401)
+        .json({ success: false, message: "Unauthorized. Please login." });
     }
     req.user = user;
 
@@ -48,26 +48,24 @@ export const isAdmin = async (req, res, next) => {
   try {
     if (!req.user) {
       return res
-       .status(401)
-       .json({ success: false, message: "Unauthorized. Please login." });
+        .status(401)
+        .json({ success: false, message: "Unauthorized. Please login." });
     }
 
     const isAdmin = req.user.role === "admin" || req.user.isAdmin;
-    
+
     if (!isAdmin) {
       return res
-       .status(401)
-       .json({ success: false, message: "Admin access only" });
+        .status(401)
+        .json({ success: false, message: "Admin access only" });
     }
-    
+
     next();
   } catch (error) {
     console.error("Admin Middleware Error:", error?.message);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: "Server error. Please try again later.",
-      });
+    return res.status(500).json({
+      success: false,
+      message: "Server error. Please try again later.",
+    });
   }
 };

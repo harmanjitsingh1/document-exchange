@@ -34,6 +34,9 @@ export default function Register() {
     const errors = {};
 
     if (!username) errors.username = "Username is required";
+    else if (username.length < 3)
+      errors.username = "Username should be at least 3 characters long";
+
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errors.email = "Invalid email address";
     }
@@ -175,13 +178,15 @@ export default function Register() {
               required
             />
 
-            {formData.password && <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-4 top-[35px] text-gray-500 hover:text-gray-700"
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>}
+            {formData.password && (
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-4 top-[35px] text-gray-500 hover:text-gray-700"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            )}
           </div>
 
           <Button
@@ -200,7 +205,10 @@ export default function Register() {
         {/* Footer */}
         <p className="text-sm text-gray-600">
           Already have an account?{" "}
-          <Link to="/login" className="font-medium text-primary hover:underline">
+          <Link
+            to="/login"
+            className="font-medium text-primary hover:underline"
+          >
             Login
           </Link>
         </p>
