@@ -157,7 +157,7 @@ function SearchPage() {
           : { reqStatus: "approved", reqType: "upload" },
       };
       dispatch(setOpenedFile(fileData));
-      navigate(`/app/file-detail/${req?.file?._id}?type=download`);
+      navigate(`/app/file-detail/${f?._id}?type=download`);
     },
     [dispatch, userRequests, navigate]
   );
