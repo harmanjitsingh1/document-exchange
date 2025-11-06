@@ -1,4 +1,7 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -22,6 +25,7 @@ import {
   XCircle,
   RotateCw,
 } from "lucide-react";
+
 
 const getFileExtension = (filename) => {
   return filename.split(".").pop().toLowerCase();
@@ -65,12 +69,21 @@ const FileContent = ({ file, viewUrl }) => {
   }
 
   if (extension === "pdf") {
-    const viewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(
-      viewUrl
-    )}&embedded=true`;
+    const [numPages, setNumPages] = useState(null);
+    const [containerWidth, setContainerWidth] = useState(0);
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+      const updateWidth = () => {
+        if (containerRef.current) setContainerWidth(containerRef.current.offsetWidth);
+      };
+      updateWidth();
+      window.addEventListener("resize", updateWidth);
+      return () => window.removeEventListener("resize", updateWidth);
+    }, []);
 
     return (
-      <div className="relative w-full h-full flex justify-center items-center">
+      <div className="relative w-full h-full flex flex-col items-center justify-center bg-gray-50 overflow-hidden">
         {iframeLoading && (
           <div className="absolute inset-0 z-10 bg-white/70 flex flex-col justify-center items-center">
             <Loader2 size={36} className="animate-spin text-blue-500" />
@@ -78,17 +91,34 @@ const FileContent = ({ file, viewUrl }) => {
           </div>
         )}
 
-        <iframe
-          src={viewerUrl}
-          title={file.originalName}
-          className="w-full h-full"
-          frameBorder="0"
-          allowFullScreen={true}
-          onLoad={() => setIframeLoading(false)}
-          style={{ visibility: iframeLoading ? "hidden" : "visible" }}
+        <div
+          ref={containerRef}
+          className="w-full h-full flex justify-center overflow-y-auto px-2"
+          style={{ scrollbarWidth: "none" }}
         >
-          <p>PDF preview not supported, please download.</p>
-        </iframe>
+          <Document
+            file={viewUrl}
+            onLoadSuccess={({ numPages }) => {
+              setNumPages(numPages);
+              setIframeLoading(false);
+            }}
+            onLoadError={(err) => {
+              console.error("PDF load error:", err);
+              setIframeLoading(false);
+            }}
+            loading={null}
+          >
+            {Array.from(new Array(numPages), (_, i) => (
+              <Page
+                key={`page_${i + 1}`}
+                pageNumber={i + 1}
+                width={containerWidth > 900 ? 900 : containerWidth - 20}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+              />
+            ))}
+          </Document>
+        </div>
       </div>
     );
   }
@@ -274,18 +304,18 @@ const FileViewer = () => {
   }, [file, dispatch, navigate, onClose]);
 
   const downloadFile = async (file) => {
-      setLoadingFileId(file?._id);
-      try {
-        if (downloadUrl) {
-          handleDownload(downloadUrl, file);
-        }
-      } catch (err) {
-        console.error(err);
-        toast.error("Something went wrong. Please try again.");
-      } finally {
-        setLoadingFileId(null);
+    setLoadingFileId(file?._id);
+    try {
+      if (downloadUrl) {
+        handleDownload(downloadUrl, file);
       }
-    };
+    } catch (err) {
+      console.error(err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoadingFileId(null);
+    }
+  };
 
   const GetButton = ({ status, type }) => {
     if (status === "pending" && type) {
