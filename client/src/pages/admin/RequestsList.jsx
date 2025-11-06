@@ -14,7 +14,7 @@ export default function RequestsList() {
 
   useEffect(() => {
     if (requests.length === 0) {
-      dispatch(fetchRequestsThunk(status && ""));
+      dispatch(fetchRequestsThunk(status || "all"));
     }
   }, [dispatch]);
 

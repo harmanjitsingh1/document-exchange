@@ -86,7 +86,7 @@ export default function RequestDetail() {
 
   const handleFileOpen = (f) => {
     dispatch(setOpenedFile(f));
-    navigate("/app/file-detail/" + f._id);
+    navigate("/app/file-detail/" + f?._id);
   };
 
   const formatFileSize = (bytes, decimals = 2) => {
