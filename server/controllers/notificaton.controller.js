@@ -13,7 +13,7 @@ export const getNotifications = async (req, res) => {
     if (req.user?.approvedAt){
       query.createdAt = { $gte: req.user?.approvedAt }
     } else {
-      query.createdAt = { $gte: req.user?.updatedAt }
+      query.createdAt = { $gte: req.user?.createdAt }
     }
 
     const notifications = await Notification.find(query)
