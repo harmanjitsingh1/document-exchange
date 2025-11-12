@@ -66,6 +66,40 @@ export const logoutUserThunk = createAsyncThunk(
   }
 );
 
+export const sendResetPassMailThunk = createAsyncThunk(
+  "auth/sendResetPassMail",
+  async (email, { rejectWithValue }) => {
+    try {
+      const res = await API.post("/auth/send-reset-password-mail", { email });
+      return res.data;
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        code: error.code,
+        response: error.response?.data,
+        status: error.response?.status,
+      });
+    }
+  }
+);
+
+export const resetPasswordThunk = createAsyncThunk(
+  "auth/resetPassword",
+  async ({email, otp, password}, { rejectWithValue }) => {
+    try {
+      const res = await API.post("/auth/reset-password", { email, otp, password });
+      return res.data;
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        code: error.code,
+        response: error.response?.data,
+        status: error.response?.status,
+      });
+    }
+  }
+);
+
 export const checkAuthThunk = createAsyncThunk(
   "auth/me",
   async (_, { rejectWithValue }) => {

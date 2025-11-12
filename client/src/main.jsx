@@ -14,6 +14,7 @@ import RootLayout from "@/RootLayout.jsx";
 import Auth from "@/pages/Auth.jsx";
 import Login from "@/pages/Login.jsx";
 import Register from "@/pages/Register.jsx";
+import ResetPassword from "@/pages/ResetPassword.jsx";
 import Home from "@/pages/Home.jsx";
 import SearchPage from "@/pages/Search.jsx";
 import Profile from "@/pages/Profile.jsx";
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
           { path: "/", element: <Auth /> },
           { path: "/login", element: <Login /> },
           { path: "/register", element: <Register /> },
+          
         ],
       },
 
@@ -87,6 +89,7 @@ const router = createBrowserRouter([
         ],
       },
 
+      { path: "/reset-password", element: <ResetPassword /> },
       { path: "*", element: <NotFound /> },
     ],
   },

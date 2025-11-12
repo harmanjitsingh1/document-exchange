@@ -10,7 +10,7 @@ export default function RequestsList() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { requests, loading, error } = useSelector((state) => state.requests);
+  const { requests, loading } = useSelector((state) => state.requests);
 
   useEffect(() => {
     if (requests.length === 0) {
@@ -54,10 +54,6 @@ export default function RequestsList() {
             </li>
           ))}
         </ul>
-      )}
-
-      {error && (
-        <p className="text-red-500 font-medium">Failed to load requests.</p>
       )}
 
       {!loading &&

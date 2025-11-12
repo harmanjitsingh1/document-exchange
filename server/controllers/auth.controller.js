@@ -1,5 +1,7 @@
-import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
+import { v4 as uuidv4 } from "uuid";
+import User from "../models/user.model.js";
+import Session from "../models/session.model.js";
 import { generateToken } from "../utils/generateToken.js";
 import Request from "../models/request.model.js";
 import { createNotification } from "../utils/createNotification.js";
@@ -122,10 +124,13 @@ export const signup = async (req, res) => {
       }),
     });
 
-    const token = generateToken(newUser._id);
+    const sessionId = uuidv4();
+
+    const token = generateToken(newUser._id, sessionId);
+
+    await Session.create({ userId: newUser._id, token });
 
     const { password: _, ...safeUser } = newUser.toObject();
-
     res
       .status(200)
       .cookie("token", token, {
@@ -189,7 +194,11 @@ export const login = async (req, res) => {
         .json({ success: false, message: "Account rejected by admin." });
     }
 
-    const token = generateToken(user._id);
+    const sessionId = uuidv4();
+
+    const token = generateToken(user._id, sessionId);
+
+    await Session.create({ userId: user._id, token });
 
     const { password: _, ...safeUser } = user.toObject();
 
@@ -212,26 +221,156 @@ export const login = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Something went wrong. Please try again later.",
+      message:
+        error?.message || "Something went wrong. Please try again later.",
     });
   }
 };
 
 // LOGOUT
-export const logout = (req, res) => {
-  res
-    .clearCookie("token", {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      partitioned: true,
-      path: "/",
-    })
-    .status(200)
-    .json({
-      success: true,
-      message: "Logged out successfully.",
+export const logout = async (req, res) => {
+  try {
+    await Session.findOneAndUpdate(
+      { token: req.cookies?.token },
+      { valid: false }
+    );
+    res
+      .clearCookie("token", {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+        partitioned: true,
+        path: "/",
+      })
+      .status(200)
+      .json({
+        success: true,
+        message: "Logged out successfully.",
+      });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message:
+        error?.message || "Something went wrong. Please try again later.",
     });
+  }
+};
+
+export const sendResetEmail = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Email is required." });
+    }
+
+    const user = await User.findOne({
+      email,
+    }).select("-password");
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found." });
+    }
+
+    if (user.resetPasswordExpires > Date.now()) {
+      return res.status(200).json({
+        success: true,
+        message: "OTP has already sent to you email.",
+      });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000);
+    const hashedOtp = await bcrypt.hash(String(otp), 10);
+
+    user.resetPasswordOtp = hashedOtp;
+    user.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+    await user.save();
+
+    if (user.email) {
+      await sendEmail(
+        user.email,
+        "Reset Password - xCHnG",
+        "resetPasswordCode",
+        {
+          username: user.username,
+          otp,
+        }
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "OTP has been sent to your email address.",
+    });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ success: false, message: err.message || "Server error" });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, otp, password } = req.body;
+
+    if (!email || !otp || !password) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid request!." });
+    }
+
+    const user = await User.findOne({
+      email,
+    });
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found." });
+    }
+
+    if (user.resetPasswordExpires < Date.now()) {
+      return res.status(401).json({
+        success: false,
+        message: "OTP expired. Please request a new one.",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(otp, user.resetPasswordOtp);
+
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: "Invalid OTP." });
+    }
+
+    if (await bcrypt.compare(password, user.password)) {
+      return res.status(500).json({
+        success: false,
+        message: "New password must be different from old one",
+      });
+    }
+
+    const hashPassword = await bcrypt.hash(password, 10);
+    user.password = hashPassword;
+    user.resetPasswordOtp = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    await Session.updateMany({ userId: user._id }, { valid: false });
+
+    return res.status(200).json({
+      success: true,
+      message: "Password has been changed.",
+    });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ success: false, message: err.message || "Server error" });
+  }
 };
 
 export const getMe = async (req, res) => {

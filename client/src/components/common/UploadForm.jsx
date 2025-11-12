@@ -135,7 +135,7 @@ export default function UploadForm({ onUploaded }) {
       <div className="text-center mb-5">
         <UploadCloud className="mx-auto h-12 w-12 text-indigo-600" />
         <h1 className="mt-3 text-xl sm:text-2xl font-bold text-gray-800">
-          Upload Your File
+          Upload Your File (Exchange/Share/Item)
         </h1>
         <p className="mt-1 text-gray-500">
           Choose a document or image and upload securely
@@ -222,15 +222,19 @@ export default function UploadForm({ onUploaded }) {
           <button
             type="submit"
             disabled={uploading}
-            className={`w-full rounded-xl px-4 py-2.5 sm:py-3 font-semibold text-white shadow-md transition ${
+            className={`w-full flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 sm:py-3 font-semibold text-white shadow-md transition ${
               uploading
                 ? "bg-gray-400 cursor-not-allowed"
                 : "bg-primary hover:opacity-90 cursor-pointer"
             }`}
           >
-            {uploading
-              ? `Uploading... ${Math.round(progress)}%`
-              : "Upload File"}
+            {uploading ? (
+              `Uploading... ${Math.round(progress)}%`
+            ) : (
+              <>
+                <Upload className="h-5 w-5" /> Upload
+              </>
+            )}
           </button>
 
           {uploading && (

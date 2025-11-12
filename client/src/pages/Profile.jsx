@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { UserCog, ChevronRight, SquarePen } from "lucide-react";
+import { UserCog, ChevronRight, SquarePen, LogOut } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { setFoundUser } from "@/store/slices/admin.slice";
 import {
@@ -147,10 +147,18 @@ function Profile() {
         <h2 className="mb-3 text-lg font-semibold text-gray-800">Settings</h2>
         <div className="rounded-xl bg-white p-4 shadow-md space-y-3">
           <button
+            onClick={() => navigate("/reset-password")}
+            disabled={buttonLoading}
+            className="w-full text-left rounded-lg px-4 py-3 bg-gray-50 hover:bg-gray-100 font-medium text-gray-800"
+          >
+            Change Password
+          </button>
+          <button
             onClick={() => setShowLogoutModal(true)}
             disabled={buttonLoading}
-            className="w-full text-left rounded-lg px-4 py-3 bg-gray-50 hover:bg-gray-100 font-medium text-red-600"
+            className="flex items-center gap-2 w-full text-left rounded-lg px-4 py-3 bg-gray-50 hover:bg-gray-100 font-medium text-red-600"
           >
+            <LogOut size={20} />
             Logout
           </button>
         </div>

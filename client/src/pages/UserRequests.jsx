@@ -19,7 +19,7 @@ export default function UserRequests() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { userRequests, loading, error } = useSelector(
+  const { userRequests, loading } = useSelector(
     (state) => state.requests
   );
   const { userProfile } = useSelector((state) => state.auth);
@@ -94,10 +94,6 @@ export default function UserRequests() {
             </li>
           ))}
         </ul>
-      )}
-
-      {error && (
-        <p className="text-red-500 font-medium">Failed to load requests.</p>
       )}
 
       {!loading && userRequests?.length > 0 && (

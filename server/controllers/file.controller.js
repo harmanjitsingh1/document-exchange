@@ -15,6 +15,7 @@ export const getUploadUrl = async (req, res) => {
     }
 
     const fileKey = `uploads/${Date.now()}-${uuidv4()}-${fileName}`;
+    // const fileKey = `test/${Date.now()}-${uuidv4()}-${fileName}`;
 
     const file = bucket.file(fileKey);
     const [uploadUrl] = await file.getSignedUrl({

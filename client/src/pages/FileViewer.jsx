@@ -26,7 +26,6 @@ import {
   RotateCw,
 } from "lucide-react";
 
-
 const getFileExtension = (filename) => {
   return filename.split(".").pop().toLowerCase();
 };
@@ -75,7 +74,8 @@ const FileContent = ({ file, viewUrl }) => {
 
     useEffect(() => {
       const updateWidth = () => {
-        if (containerRef.current) setContainerWidth(containerRef.current.offsetWidth);
+        if (containerRef.current)
+          setContainerWidth(containerRef.current.offsetWidth);
       };
       updateWidth();
       window.addEventListener("resize", updateWidth);
@@ -210,6 +210,7 @@ const FileContent = ({ file, viewUrl }) => {
         )}
 
         <iframe
+          sandbox="allow-scripts allow-same-origin"
           src={viewerUrl}
           title={file.originalName}
           className="w-full h-full"
@@ -304,7 +305,7 @@ const FileViewer = () => {
   }, [file, dispatch, navigate, onClose]);
 
   const downloadFile = async (file) => {
-    setLoadingFileId(file?._id);
+    setLoading(true);
     try {
       if (downloadUrl) {
         handleDownload(downloadUrl, file);
@@ -313,7 +314,7 @@ const FileViewer = () => {
       console.error(err);
       toast.error("Something went wrong. Please try again.");
     } finally {
-      setLoadingFileId(null);
+      setLoading(false);
     }
   };
 
@@ -380,7 +381,7 @@ const FileViewer = () => {
           disabled={!downloadUrl || loading}
           className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
         >
-          Request Download
+          Request Item (Download/Exchange/Own)
         </Button>
       );
     }

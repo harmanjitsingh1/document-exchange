@@ -1,13 +1,10 @@
 import User from "../models/user.model.js";
-import jwt from "jsonwebtoken";
+import Session from "../models/session.model.js";
 
 export const isAuthenticated = async (req, res, next) => {
   try {
     const cookieToken = req.cookies?.token;
-    const bearer = req.headers?.authorization || "";
-    const headerToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : null;
-
-    let token = (cookieToken || headerToken || "").toString().trim();
+    let token = (cookieToken || "").toString().trim();
     token = token.replace(/^"|"$/g, "");
 
     if (!token) {
@@ -16,16 +13,29 @@ export const isAuthenticated = async (req, res, next) => {
         .json({ success: false, message: "Unauthorized. Please login." });
     }
 
-    const secret = (process.env.JWT_SECRET || "").trim();
-    const decoded = jwt.verify(token, secret);
+    const session = await Session.findOne({ token, valid: true });
 
-    const user = await User.findById(decoded.id).select("-password");
+    if (!session) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Session expired." });
+    }
+
+    const user = await User.findById(session.userId).select("-password");
 
     if (!user) {
       return res
         .status(401)
         .json({ success: false, message: "Unauthorized. Please login." });
     }
+
+    if (user.passwordChangedAt && session.createdAt < user.passwordChangedAt) {
+      return res.status(401).json({
+        success: false,
+        message: "Passowrd changed, please login again.",
+      });
+    }
+
     req.user = user;
 
     next();

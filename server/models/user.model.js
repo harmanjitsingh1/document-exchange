@@ -51,6 +51,15 @@ const userSchema = new mongoose.Schema(
       enum: ["approved", "pending", "rejected"],
       default: "pending",
     },
+    passwordChangedAt: {
+      type: Date,
+    },
+    resetPasswordOtp: {
+      type: String,
+    },
+    resetPasswordExpires: {
+      type: Date,
+    },
   },
   {
     timestamps: true,

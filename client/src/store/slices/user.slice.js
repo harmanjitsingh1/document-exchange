@@ -4,11 +4,13 @@ import {
   loginUserThunk,
   signupUserThunk,
   checkAuthThunk,
+  sendResetPassMailThunk,
+  resetPasswordThunk,
 } from "../thunks/user.thunk";
 
 const initialState = {
   userProfile: null,
-  buttonLoading: false, 
+  buttonLoading: false,
   isAuthorized: false,
   loading: true,
 };
@@ -95,6 +97,28 @@ const userSlice = createSlice({
         state.loading = false;
         state.isAuthorized = false;
         state.userProfile = null;
+      })
+
+      .addCase(sendResetPassMailThunk.pending, (state) => {
+        state.buttonLoading = true;
+      })
+      .addCase(sendResetPassMailThunk.fulfilled, (state) => {
+        state.buttonLoading = false;
+      })
+      .addCase(sendResetPassMailThunk.rejected, (state) => {
+        state.buttonLoading = false;
+      })
+
+      .addCase(resetPasswordThunk.pending, (state) => {
+        state.buttonLoading = true;
+      })
+      .addCase(resetPasswordThunk.fulfilled, (state) => {
+        state.buttonLoading = false;
+        state.userProfile = null;
+        state.isAuthorized = false;
+      })
+      .addCase(resetPasswordThunk.rejected, (state) => {
+        state.buttonLoading = false;
       });
   },
 });

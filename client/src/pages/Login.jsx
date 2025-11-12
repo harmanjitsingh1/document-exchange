@@ -117,6 +117,13 @@ export default function Login() {
             )}
           </div>
 
+          <Link
+            to="/reset-password"
+            className="text-sm font-medium text-primary underline mt-[-10px] self-end px-2"
+          >
+            Forgot Password?
+          </Link>
+
           <Button
             type="submit"
             disabled={state.buttonLoading}
