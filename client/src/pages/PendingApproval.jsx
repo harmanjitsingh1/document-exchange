@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { Card, CardContent } from "@/components/ui/card";
 import { clearUser, setUser } from "@/store/slices/user.slice";
 import { logoutUserThunk } from "../store/thunks/user.thunk";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   AlertDialog,
@@ -55,7 +56,7 @@ export default function PendingApproval() {
         Logout
       </div>
       <Card className="w-full max-w-md shadow-md rounded-2xl border bg-white">
-        <CardContent className="flex flex-col items-center text-center p-8">
+        <CardContent className="flex flex-col items-center text-center px-6 py-2">
           <div className="flex items-center justify-center w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 mb-6">
             <ShieldAlert size={40} />
           </div>
@@ -75,22 +76,39 @@ export default function PendingApproval() {
           <div className="w-full mt-6 bg-gray-50 border rounded-lg p-4 text-sm text-gray-500">
             ⏳ You’ll be notified instantly once the review is complete.
           </div>
+
+          <p className="text-gray-600 mt-3 text-sm leading-relaxed">
+            Please contact admin at +91 9849284739 for any questions or
+            concerns.
+          </p>
         </CardContent>
       </Card>
+
+      <footer className="absolute bottom-5">
+        <Link
+          to="/contact"
+          className="text-center text-gray-800 underline cursor-pointer px-4 py-2"
+        >
+          Contact Us
+        </Link>
+      </footer>
 
       <AlertDialog open={showDialog} onOpenChange={setShowDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Confirm Logout
-            </AlertDialogTitle>
+            <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to logout?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction className="bg-red-500" onClick={handleLogout}>
+            <AlertDialogCancel className="text-md h-10">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="text-md h-10 bg-red-500"
+              onClick={handleLogout}
+            >
               Confirm
             </AlertDialogAction>
           </AlertDialogFooter>

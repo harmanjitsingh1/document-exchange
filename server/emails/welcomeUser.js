@@ -60,6 +60,9 @@ export const welcomeUser = ({ username, date = Date.now() }) => {
         Your account is currently <b>under review</b> and will be activated soon after verification.</p>
         <p>Once approved, you’ll receive a confirmation email and get full access to all features of xCHnG.</p>
         <a href="${link}" target="_blank" class="btn">Visit xCHnG</a>
+        <p>
+          Please contact admin at +91 9849284739 for any questions or concerns.
+        </p>
         
       </div>
       <div class="footer">

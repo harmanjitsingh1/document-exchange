@@ -18,7 +18,6 @@ export function initSocket() {
   socket.on("connect", () => {
     console.info("Socket connected", socket.id);
   });
-
   return socket;
 }
 

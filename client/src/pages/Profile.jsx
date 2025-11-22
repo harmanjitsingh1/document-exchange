@@ -4,8 +4,15 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { UserCog, ChevronRight, SquarePen, LogOut } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  UserCog,
+  ChevronRight,
+  SquarePen,
+  LogOut,
+  KeyRound,
+  MessageCircleQuestionMark,
+} from "lucide-react";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { setFoundUser } from "@/store/slices/admin.slice";
 import {
   AlertDialog,
@@ -99,7 +106,7 @@ function Profile() {
       )}
       <section className="mb-8">
         <div className="flex items-center justify-between">
-          <h2 className="mb-3 text-lg font-semibold text-gray-800">
+          <h2 className="mb-3 px-2 text-lg font-semibold text-gray-800">
             Account Information
           </h2>
           {userProfile.role === "admin" && (
@@ -144,13 +151,24 @@ function Profile() {
         </div>
       </section>
       <section>
-        <h2 className="mb-3 text-lg font-semibold text-gray-800">Settings</h2>
+        <h2 className="mb-2 px-2 text-lg font-semibold text-gray-800">
+          Settings
+        </h2>
         <div className="rounded-xl bg-white p-4 shadow-md space-y-3">
+          <button
+            onClick={() => navigate("/contact")}
+            disabled={buttonLoading}
+            className="flex items-center gap-2 w-full text-left rounded-lg px-4 py-3 bg-gray-50 hover:bg-gray-100 font-medium text-gray-800"
+          >
+            <MessageCircleQuestionMark size={20} />
+            Contact Us
+          </button>
           <button
             onClick={() => navigate("/reset-password")}
             disabled={buttonLoading}
-            className="w-full text-left rounded-lg px-4 py-3 bg-gray-50 hover:bg-gray-100 font-medium text-gray-800"
+            className="flex items-center gap-2 w-full text-left rounded-lg px-4 py-3 bg-gray-50 hover:bg-gray-100 font-medium text-gray-800"
           >
+            <KeyRound size={20} />
             Change Password
           </button>
           <button
@@ -171,8 +189,13 @@ function Profile() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction className="bg-red-500" onClick={handleLogout}>
+              <AlertDialogCancel className="text-md h-10">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="text-md h-10 bg-red-500"
+                onClick={handleLogout}
+              >
                 Confirm
               </AlertDialogAction>
             </AlertDialogFooter>

@@ -32,6 +32,7 @@ import FileViewer from "@/pages/FileViewer";
 import UserRequests from "@/pages/UserRequests";
 import FindUser from "./pages/admin/FindUser";
 import EditUserDetails from "./pages/admin/EditUserDetails";
+import Contact from "./pages/Contact";
 
 const router = createBrowserRouter([
   {
@@ -43,7 +44,6 @@ const router = createBrowserRouter([
           { path: "/", element: <Auth /> },
           { path: "/login", element: <Login /> },
           { path: "/register", element: <Register /> },
-          
         ],
       },
 
@@ -65,6 +65,7 @@ const router = createBrowserRouter([
               { path: "search", element: <SearchPage /> },
               { path: "my-requests", element: <UserRequests /> },
               { path: "profile", element: <Profile /> },
+              // { path: "contact", element: <Contact /> },
             ],
           },
           { path: "notifications", element: <Notifications /> },
@@ -89,6 +90,7 @@ const router = createBrowserRouter([
         ],
       },
 
+      { path: "/contact", element: <Contact /> },
       { path: "/reset-password", element: <ResetPassword /> },
       { path: "*", element: <NotFound /> },
     ],

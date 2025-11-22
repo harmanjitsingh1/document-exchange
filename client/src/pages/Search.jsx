@@ -3,14 +3,24 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
+import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
+import { resetSearch, setOpenedFile } from "@/store/slices/file.slice.js";
+import { handleDownload, requestDownload } from "@/services/file.services.js";
 import {
   getAllFilesThunk,
   searchFilesThunk,
   fetchDownloadUrlThunk,
 } from "@/store/thunks/file.thunk.js";
-import { fetchUserRequestsThunk } from "@/store/thunks/request.thunk";
-import { resetSearch, setOpenedFile } from "@/store/slices/file.slice.js";
-import { handleDownload, requestDownload } from "@/services/file.services.js";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog";
 import {
   Clock2,
   Loader2,
@@ -33,6 +43,8 @@ const FileSkeleton = () => (
 function SearchPage() {
   const [query, setQuery] = useState("");
   const [loadingFileId, setLoadingFileId] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [showModal, setShowModal] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -193,6 +205,21 @@ function SearchPage() {
     }
   };
 
+  const handleRequestDownload = (f) => {
+    setSelectedFile(f);
+    setShowModal(true);
+  };
+
+  const confirmRequestDownload = () => {
+    if (selectedFile) {
+      setLoadingFileId(selectedFile?._id);
+      requestDownload(dispatch, selectedFile?._id).finally(() =>
+        setLoadingFileId(null)
+      );
+      setShowModal(false);
+    }
+  };
+
   return (
     <main className="flex-1 overflow-y-auto py-4 sm:px-6 pb-20">
       <section className="mb-4 sticky top-0 bg-white pb-2">
@@ -305,17 +332,14 @@ function SearchPage() {
                       ) : (
                         <>
                           <Download />
-                          Download File
+                          Download Item
                         </>
                       )}
                     </Button>
                   ) : (
                     <Button
                       onClick={() => {
-                        setLoadingFileId(f?._id);
-                        requestDownload(dispatch, f?._id).finally(() =>
-                          setLoadingFileId(null)
-                        );
+                        handleRequestDownload(f);
                       }}
                       disabled={loadingFileId === f?._id}
                       className="flex-1 py-4 rounded-lg font-semibold shadow-md text-white cursor-pointer"
@@ -325,7 +349,7 @@ function SearchPage() {
                       ) : (
                         <>
                           <Download />
-                          Request Download
+                          Request Item
                         </>
                       )}
                     </Button>
@@ -343,12 +367,34 @@ function SearchPage() {
               </div>
             )}
 
-            {/* sentinel for infinite scroll (choose which one based on mode) */}
             <div
               ref={isSearchMode ? searchSentinelRef : listSentinelRef}
               className="h-6 w-full"
             />
           </div>
+
+          <AlertDialog open={showModal} onOpenChange={setShowModal}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle >Confirm Download Request</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This file requires admin approval before download. Do you want
+                  to proceed with submitting the request?
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="text-md h-10">
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className="text-md h-10"
+                  onClick={confirmRequestDownload}
+                >
+                  Confirm
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
     </main>

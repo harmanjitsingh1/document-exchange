@@ -17,6 +17,7 @@ import {
   CloudUpload,
   CloudOff,
   RefreshCw,
+  Bell,
 } from "lucide-react";
 
 export default function Notifications() {
@@ -80,13 +81,9 @@ export default function Notifications() {
   );
 
   const openRequestDetail = (req, roleFor, file) => {
-    if (roleFor === "admin") navigate(`/admin/request-detail/${req._id}`);
+    if (roleFor === "admin") navigate(`/admin/request-detail/${req?._id}`);
     else if (file) {
       handleFileOpen(req);
-      // let fileData = { ...file };
-      // fileData.meta = { reqStatus: req.status, reqType: req.type };
-      // dispatch(setOpenedFile(fileData));
-      // navigate("/app/file-detail/" + file._id);
     }
   };
 
@@ -141,50 +138,55 @@ export default function Notifications() {
           <div className="space-y-3 p-4 w-full">
             {notifications.map((noti, idx) => {
               if (
-                noti.request.user === userProfile?._id &&
-                noti.roleFor === "admin"
+                noti?.request?.user === userProfile?._id &&
+                noti?.roleFor === "admin"
               )
                 return null;
               const refProp =
-                idx === notifications.length - 1 ? { ref: lastNotiRef } : {};
+                idx === notifications?.length - 1 ? { ref: lastNotiRef } : {};
               return (
                 <div
                   {...refProp}
-                  key={noti._id}
+                  key={noti?._id}
                   onClick={() =>
                     openRequestDetail(
-                      noti.request,
-                      noti.roleFor,
-                      noti.request?.file
+                      noti?.request,
+                      noti?.roleFor,
+                      noti?.request?.file
                     )
                   }
                   className="flex items-center gap-3 bg-white rounded-xl shadow p-4 border hover:shadow-md transition cursor-pointer"
                 >
                   <div className="flex-shrink-0">
                     <RequestIcon
-                      type={noti.type}
-                      status={noti.request?.status}
+                      type={noti?.type}
+                      status={noti?.request?.status}
                     />
                   </div>
                   <div className="flex flex-col flex-1 truncate">
-                    {noti.roleFor === "admin" ? (
+                    {noti?.roleFor === "admin" ? (
                       <h3 className="text-sm font-semibold text-gray-800 truncate">
-                        {noti.type === "account" && "New user request."}
-                        {noti.type === "upload" && "Upload Request."}
-                        {noti.type === "download" && "Download request."}
+                        {noti?.type === "account"
+                          ? "New user request."
+                          : noti?.type === "upload"
+                          ? "Upload Request."
+                          : noti?.type === "download"
+                          ? "Download request."
+                          : "General Notification"}
                       </h3>
                     ) : (
                       <h3 className="text-sm font-semibold text-gray-800 truncate">
-                        {noti.type === "account"
-                          ? (noti.request?.status === "approved" &&
-                              "Account approved") ||
-                            (noti.request?.status === "rejected" &&
-                              "Account rejected")
-                          : noti.request?.file?.originalName}
+                        {noti?.type === "account"
+                          ? noti?.request?.status === "approved"
+                            ? "Account approved"
+                            : noti?.request?.status === "rejected"
+                            ? "Account rejected"
+                            : "Account update"
+                          : noti?.request?.file?.originalName}
                       </h3>
                     )}
                     <p className="text-sm text-gray-600 truncate">
-                      {noti.message}
+                      {noti?.message}
                     </p>
                     <span className="text-xs text-gray-400 mt-1 truncate">
                       {new Date(noti.createdAt).toLocaleString([], {
@@ -198,7 +200,7 @@ export default function Notifications() {
                     </span>
                   </div>
                   <div>
-                    <StatusBadge status={noti.request?.status} />
+                    <StatusBadge status={noti?.request?.status} />
                   </div>
                 </div>
               );
@@ -250,6 +252,8 @@ const RequestIcon = ({ type, status }) => {
       return <CheckCircle2 className="h-6 w-6 text-emerald-500" />;
     case status === "rejected":
       return <XCircle className="h-6 w-6 text-red-500" />;
+    default:
+      return <Bell className="h-6 w-6 text-gray-500" />;
   }
 };
 

@@ -47,13 +47,6 @@ export default function UserRequests() {
     [dispatch, userRequests, navigate]
   );
 
-  // (req) => {
-  //   let fileData = { ...req?.file };
-  //   fileData.meta = { reqStatus: req.status, reqType: req.type };
-  //   dispatch(setOpenedFile(fileData));
-  //   navigate("/app/file-detail/" + req.file?._id + `?type=${req.type}`);
-  // };
-
   return (
     <div className="space-y-4 py-4">
       {/* Header */}

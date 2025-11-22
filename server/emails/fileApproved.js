@@ -58,6 +58,9 @@ export const fileApproved = ({ username, type, fileName, fileId }) => {
         <p>Your ${reqType.toLowerCase()} request for file <b>${fileName}</b> has been approved!</p>
         <p>You can now access your file from the dashboard.</p>
         <a href="${link}" target="_blank" class="btn">View File</a>
+        <p>
+          Please contact admin at +91 9849284739 for any questions or concerns.
+        </p>
       </div>
       <div class="footer">© 2025 xCHnG</div>
     </div>

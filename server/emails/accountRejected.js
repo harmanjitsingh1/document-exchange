@@ -16,12 +16,15 @@ export const accountRejected = ({ username, reason = "Not specified" }) => {
     <div class="container">
       <div class="header">xCHnG</div>
       <div class="content">
-        <h3>Account Request Rejected</h3>
+        <h3>Account Rejected</h3>
         <p>Hi ${username},</p>
-        <p>Your account request was rejected.</p>
+        <p>This email is to inform you that your xCHnG account has been rejected/suspended.</p>
         <p><b>Reason:</b> ${reason}</p>
         <p>You can update your details and request again later.</p>
         <a href="${link}" target="_blank" class="btn">Visit xCHnG</a>
+        <p>
+          Please contact admin at +91 9849284739 for any questions or concerns.
+        </p>
       </div>
       <div class="footer">© 2025 xCHnG</div>
     </div>

@@ -25,13 +25,23 @@ import {
   XCircle,
   RotateCw,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog";
 
 const getFileExtension = (filename) => {
-  return filename.split(".").pop().toLowerCase();
+  return filename?.split(".").pop().toLowerCase();
 };
 
 const FileContent = ({ file, viewUrl }) => {
-  const extension = getFileExtension(file.originalName);
+  const extension = getFileExtension(file?.originalName);
   const [iframeLoading, setIframeLoading] = useState(true);
 
   if (!viewUrl) {
@@ -229,7 +239,7 @@ const FileContent = ({ file, viewUrl }) => {
     <div className="p-8 text-center">
       <p className="text-xl font-semibold">Preview Not Available</p>
       <p className="text-gray-500">
-        This file type ({extension.toUpperCase()}) cannot be displayed in the
+        This file type ({extension?.toUpperCase()}) cannot be displayed in the
         viewer.
       </p>
     </div>
@@ -240,6 +250,7 @@ const FileViewer = () => {
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -266,10 +277,10 @@ const FileViewer = () => {
     if (file) return;
     const fetchFile = async () => {
       const res = await dispatch(getFileByIdThunk({ id, type }));
-      if (!res.payload?.data?.success) {
+      if (!res?.payload?.data?.success) {
         toast.error(
-          res.payload?.data?.message ||
-            res.payload?.message ||
+          res?.payload?.data?.message ||
+            res?.payload?.message ||
             "Failed to fetch file details."
         );
         onClose();
@@ -283,9 +294,9 @@ const FileViewer = () => {
     const fetchDownloadUrl = async () => {
       setLoading(true);
       try {
-        const data = await dispatch(fetchDownloadUrlThunk(file.fileKey));
-        if (data.payload) {
-          setDownloadUrl(data.payload);
+        const data = await dispatch(fetchDownloadUrlThunk(file?.fileKey));
+        if (data?.payload) {
+          setDownloadUrl(data?.payload);
         } else {
           toast.error("Failed to retrieve file download link.");
           onClose();
@@ -335,10 +346,7 @@ const FileViewer = () => {
         <Button
           onClick={() => {
             if (type === "download") {
-              setDownloadLoading(true);
-              requestDownload(dispatch, file?._id).finally(() =>
-                setDownloadLoading(false)
-              );
+              setShowModal(true);
             }
             if (type === "upload") requestUpload(dispatch, file?._id);
           }}
@@ -346,7 +354,7 @@ const FileViewer = () => {
           className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
         >
           <RotateCw />
-          Request to {type === "download" ? "Download" : "Upload"} Again
+          Request again to {type === "download" ? "Download" : "Upload"}
         </Button>
       );
     }
@@ -364,7 +372,7 @@ const FileViewer = () => {
           disabled={!downloadUrl || loading}
         >
           <Download />
-          Download File
+          Download Item
         </Button>
       );
     }
@@ -373,18 +381,23 @@ const FileViewer = () => {
       return (
         <Button
           onClick={() => {
-            setDownloadLoading(true);
-            requestDownload(dispatch, file?._id).finally(() =>
-              setDownloadLoading(false)
-            );
+            setShowModal(true);
           }}
           disabled={!downloadUrl || loading}
           className="w-full py-6 rounded-lg font-semibold transition-transform shadow-lg cursor-pointer text-white disabled:opacity-50"
         >
-          Request Item (Download/Exchange/Own)
+          <Download />
+          Request Item
         </Button>
       );
     }
+  };
+
+  const confirmRequestDownload = () => {
+    setDownloadLoading(true);
+    requestDownload(dispatch, file?._id).finally(() =>
+      setDownloadLoading(false)
+    );
   };
 
   if (!file) {
@@ -403,17 +416,17 @@ const FileViewer = () => {
       >
         <div className="p-4 border-b flex justify-between items-center gap-3">
           <div>
-            {file.meta?.reqStatus === "pending" && (
+            {file?.meta?.reqStatus === "pending" && (
               <Clock2 size={24} className="text-yellow-500" />
             )}
-            {file.meta?.reqStatus === "approved" && (
+            {file?.meta?.reqStatus === "approved" && (
               <CheckCircle2 size={24} className="text-emerald-500" />
             )}
-            {file.meta?.reqStatus === "rejected" && (
+            {file?.meta?.reqStatus === "rejected" && (
               <XCircle size={24} className="text-red-500" />
             )}
           </div>
-          <h2 className="text-lg font-bold truncate">{file.originalName}</h2>
+          <h2 className="text-lg font-bold truncate">{file?.originalName}</h2>
           <button
             onClick={onClose}
             className="text-gray-600 hover:text-gray-900"
@@ -442,12 +455,35 @@ const FileViewer = () => {
             </Button>
           ) : (
             <GetButton
-              status={file.meta?.reqStatus}
-              type={file.meta?.reqType}
+              status={file?.meta?.reqStatus}
+              type={file?.meta?.reqType}
             />
           )}
         </div>
       </div>
+
+      <AlertDialog open={showModal} onOpenChange={setShowModal}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Download Request</AlertDialogTitle>
+            <AlertDialogDescription>
+              This file requires admin approval before download. Do you want to
+              proceed with submitting the request?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="text-md h-10">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="text-md h-10"
+              onClick={confirmRequestDownload}
+            >
+              Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

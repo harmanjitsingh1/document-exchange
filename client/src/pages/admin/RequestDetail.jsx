@@ -25,7 +25,7 @@ export default function RequestDetail() {
   const [rejectMessage, setRejectMessage] = useState("");
   const [showMessageModel, setShowMessageModel] = useState(false);
 
-  const { requestDetail, loading, buttonLoading } = useSelector(
+  const { requestDetail, loading, approveLoading, rejectLoading } = useSelector(
     (state) => state.requests
   );
 
@@ -62,7 +62,6 @@ export default function RequestDetail() {
     } else {
       toast.error(response?.payload?.data?.message || "Something went wrong!");
     }
-    setShowMessageModel(false);
   };
 
   const getRequestTitle = () => {
@@ -323,17 +322,22 @@ export default function RequestDetail() {
           <div className="p-4 flex gap-3 max-w-2xl mx-auto">
             <Button
               variant="destructive"
+              disabled={rejectLoading || approveLoading}
               onClick={() => setShowMessageModel(true)}
               className="flex-1 py-6 rounded-lg font-semibold shadow-md cursor-pointer"
             >
-              Reject
+              {rejectLoading ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                "Reject"
+              )}
             </Button>
             <Button
               onClick={handleApprove}
-              disabled={buttonLoading}
+              disabled={rejectLoading || approveLoading}
               className="flex-1 py-6 rounded-lg font-semibold shadow-md bg-green-600 hover:bg-green-700 text-white cursor-pointer"
             >
-              {buttonLoading ? (
+              {approveLoading ? (
                 <LoaderCircle className="animate-spin" />
               ) : (
                 "Approve"
@@ -371,18 +375,14 @@ export default function RequestDetail() {
               </button>
               <button
                 onClick={() => {
+                  setShowMessageModel(false);
                   handleReject();
-
                   setRejectMessage("");
                 }}
-                disabled={buttonLoading}
+                disabled={rejectLoading}
                 className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {buttonLoading ? (
-                  <LoaderCircle className="animate-spin" />
-                ) : (
-                  "Reject"
-                )}
+                Reject
               </button>
             </div>
           </div>

@@ -1,15 +1,20 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { checkAuthThunk } from "@/store/thunks/user.thunk";
+import { checkAuthThunk, logoutUserThunk } from "@/store/thunks/user.thunk";
 import LoadingScreen from "@/components/common/LoadingScreen";
-import { updateRequestRealtime, updateUserRequests } from "@/store/slices/request.slice";
+import {
+  updateRequestRealtime,
+  updateUserRequests,
+} from "@/store/slices/request.slice";
 import { addNotification } from "@/store/slices/notification.slice";
 import { setConnected } from "@/store/slices/socket.slice";
 import { initSocket, getSocket, closeSocket } from "@/services/socketService";
 import { setUser } from "@/store/slices/user.slice";
+import { useNavigate } from "react-router-dom";
 
 export default function AppInitializer({ children }) {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { loading, isAuthorized, userProfile } = useSelector((s) => s.auth);
 
   useEffect(() => {
@@ -42,10 +47,9 @@ export default function AppInitializer({ children }) {
     const handler = (payload) => {
       if (!payload) return;
 
-      if (payload.notification.request){
+      if (payload.notification.request) {
         dispatch(updateRequestRealtime(payload?.notification?.request));
         dispatch(updateUserRequests(payload?.notification?.request));
-
       }
 
       if (payload.notification?.roleFor === userProfile.role)
@@ -62,11 +66,18 @@ export default function AppInitializer({ children }) {
     socket.on("notifyAdmins", handler);
     socket.on("notifyUser", handler);
 
+    socket.on("forceLogout", (data) => {
+      dispatch(setUser(null));
+      dispatch(logoutUserThunk());
+      navigate("/");
+    });
+
     return () => {
       socket.off("notifyAdmins", handler);
       socket.off("notifyUser", handler);
       socket.off("connect");
       socket.off("disconnect");
+      socket.off("forceLogout");
     };
   }, [isAuthorized, userProfile, dispatch]);
 

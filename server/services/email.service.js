@@ -7,6 +7,7 @@ import { fileRejected } from "../emails/fileRejected.js";
 import { accountApproved } from "../emails/accountApproved.js";
 import { accountRejected } from "../emails/accountRejected.js";
 import { resetPasswordCode } from "../emails/resetPasswordCode.js";
+import { userFileRequest } from "../emails/userFileRequest.js";
 
 const client = SibApiV3Sdk.ApiClient.instance;
 const apiKey = client.authentications["api-key"];
@@ -23,6 +24,7 @@ const templates = {
   accountRejected, //username
   welcomeUser, // username, date
   resetPasswordCode, // username, otp
+  userFileRequest, // username, fileName, type, requestDate, status
 };
 
 function renderTemplate(templateName, variables = {}) {

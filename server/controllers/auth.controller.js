@@ -7,6 +7,7 @@ import Request from "../models/request.model.js";
 import { createNotification } from "../utils/createNotification.js";
 import { sendAdminEmails } from "../utils/sendAdminEmails.js";
 import { sendEmail } from "../services/email.service.js";
+import { forceLogoutUser } from "../socket/socket.js";
 
 export const signup = async (req, res) => {
   try {
@@ -191,7 +192,10 @@ export const login = async (req, res) => {
     if (user.status === "rejected") {
       return res
         .status(401)
-        .json({ success: false, message: "Account rejected by admin." });
+        .json({
+          success: false,
+          message: "Account rejected. Please contact to admin.",
+        });
     }
 
     const sessionId = uuidv4();
@@ -360,6 +364,8 @@ export const resetPassword = async (req, res) => {
     user.resetPasswordExpires = null;
     await user.save();
 
+    forceLogoutUser(user._id, "password_changed");
+    
     await Session.updateMany({ userId: user._id }, { valid: false });
 
     return res.status(200).json({

@@ -135,7 +135,7 @@ export default function UploadForm({ onUploaded }) {
       <div className="text-center mb-5">
         <UploadCloud className="mx-auto h-12 w-12 text-indigo-600" />
         <h1 className="mt-3 text-xl sm:text-2xl font-bold text-gray-800">
-          Upload Your File (Exchange/Share/Item)
+          Upload Your Item (Exchange/Share)
         </h1>
         <p className="mt-1 text-gray-500">
           Choose a document or image and upload securely
@@ -232,7 +232,7 @@ export default function UploadForm({ onUploaded }) {
               `Uploading... ${Math.round(progress)}%`
             ) : (
               <>
-                <Upload className="h-5 w-5" /> Upload
+                <Upload className="h-5 w-5" /> Upload Item
               </>
             )}
           </button>

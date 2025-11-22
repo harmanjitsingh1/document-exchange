@@ -6,7 +6,8 @@ function Layout() {
   return (
     <>
       <Header />
-      <main className="min-h-screen px-4">
+      {/* min-h-screen  */}
+      <main className="px-4">
         <Outlet />
       </main>
       <div className="md:hidden">

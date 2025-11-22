@@ -61,7 +61,9 @@ export const getRequests = async (req, res) => {
     if (status !== "all" && !ALLOWED_STATUSES.includes(status)) {
       return res.status(400).json({
         success: false,
-        message: `Invalid status parameter. Must be 'all' or one of: ${ALLOWED_STATUSES.join(", ")}.`,
+        message: `Invalid status parameter. Must be 'all' or one of: ${ALLOWED_STATUSES.join(
+          ", "
+        )}.`,
       });
     }
     const query = {
@@ -121,6 +123,19 @@ export const approveRequest = async (req, res) => {
       });
     }
 
+    const notifyMessage =
+      request.type === "account"
+        ? "Your account has been approved."
+        : `Your ${request.type} request has been approved.`;
+
+    await createNotification({
+      user: request.user._id,
+      type: request.type,
+      message: notifyMessage,
+      roleFor: "user",
+      request: request._id,
+    });
+
     if (request.type === "upload" && request.file) {
       await File.findByIdAndUpdate(request.file._id, { status: "approved" });
     }
@@ -132,19 +147,6 @@ export const approveRequest = async (req, res) => {
       })
       .populate("file")
       .populate({ path: "admin", select: "username email phone locality" });
-
-    const notifyMessage =
-      request.type === "account"
-        ? "Your account has been approved."
-        : `Your ${request.type} request has been approved.`;
-
-    const newNotification = await createNotification({
-      user: request.user._id,
-      type: request.type,
-      message: notifyMessage,
-      roleFor: "user",
-      request: request._id,
-    });
 
     let template = "";
     let variables = {};
@@ -209,6 +211,19 @@ export const rejectRequest = async (req, res) => {
     request.message = message;
     await request.save();
 
+    const notifyMessage =
+      request.type === "account"
+        ? "Your account has been rejected."
+        : `Your ${request.type} request has been rejected.`;
+
+    await createNotification({
+      user: request.user._id,
+      type: request.type,
+      message: notifyMessage,
+      roleFor: "user",
+      request: request._id,
+    });
+
     if (request.type === "account") {
       await User.findByIdAndUpdate(request.user._id, { status: "rejected" });
     }
@@ -224,19 +239,6 @@ export const rejectRequest = async (req, res) => {
       })
       .populate("file")
       .populate({ path: "admin", select: "username email phone locality" });
-
-    const notifyMessage =
-      request.type === "account"
-        ? "Your account has been rejected."
-        : `Your ${request.type} request has been rejected.`;
-
-    const newNotification = await createNotification({
-      user: request.user._id,
-      type: request.type,
-      message: notifyMessage,
-      roleFor: "user",
-      request: request._id,
-    });
 
     let template = "";
     let variables = {};

@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
 import Session from "../models/session.model.js";
+import { forceLogoutUser } from "../socket/socket.js";
 
 export const isAuthenticated = async (req, res, next) => {
   try {
@@ -15,20 +16,21 @@ export const isAuthenticated = async (req, res, next) => {
 
     const session = await Session.findOne({ token, valid: true });
 
+    
     if (!session) {
       return res
-        .status(401)
-        .json({ success: false, message: "Session expired." });
+      .status(401)
+      .json({ success: false, message: "Session expired." });
     }
 
     const user = await User.findById(session.userId).select("-password");
-
+    
     if (!user) {
       return res
-        .status(401)
-        .json({ success: false, message: "Unauthorized. Please login." });
+      .status(401)
+      .json({ success: false, message: "Unauthorized. Please login." });
     }
-
+    
     if (user.passwordChangedAt && session.createdAt < user.passwordChangedAt) {
       return res.status(401).json({
         success: false,

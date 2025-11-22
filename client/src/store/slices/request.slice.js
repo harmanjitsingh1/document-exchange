@@ -13,6 +13,8 @@ const initialState = {
   loading: false,
   buttonLoading: false,
   error: null,
+  approveLoading: false,
+  rejectLoading: false,
   userRequests: [],
 };
 
@@ -100,27 +102,27 @@ const requestSlice = createSlice({
 
       // Approve
       .addCase(approveRequestThunk.pending, (state) => {
-        state.buttonLoading = true;
+        state.approveLoading = true;
         state.error = null;
       })
       .addCase(approveRequestThunk.fulfilled, (state, action) => {
-        state.buttonLoading = false;
+        state.approveLoading = false;
       })
       .addCase(approveRequestThunk.rejected, (state, action) => {
-        state.buttonLoading = false;
+        state.approveLoading = false;
         state.error = action.payload;
       })
 
       // Reject
       .addCase(rejectRequestThunk.pending, (state) => {
-        state.buttonLoading = true;
+        state.rejectLoading = true;
         state.error = null;
       })
       .addCase(rejectRequestThunk.fulfilled, (state, action) => {
-        state.buttonLoading = false;
+        state.rejectLoading = false;
       })
       .addCase(rejectRequestThunk.rejected, (state, action) => {
-        state.buttonLoading = false;
+        state.rejectLoading = false;
         state.error = action.payload;
       });
   },

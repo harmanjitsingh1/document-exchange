@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import File from "../models/file.model.js";
 import { createNotification } from "../utils/createNotification.js";
 import Request from "../models/request.model.js";
+import { sendEmail } from "../services/email.service.js";
 import { sendAdminEmails } from "../utils/sendAdminEmails.js";
 
 export const getUploadUrl = async (req, res) => {
@@ -14,8 +15,8 @@ export const getUploadUrl = async (req, res) => {
         .json({ success: false, message: "fileName and fileType is required" });
     }
 
-    const fileKey = `uploads/${Date.now()}-${uuidv4()}-${fileName}`;
-    // const fileKey = `test/${Date.now()}-${uuidv4()}-${fileName}`;
+    // const fileKey = `uploads/${Date.now()}-${uuidv4()}-${fileName}`;
+    const fileKey = `test/${Date.now()}-${uuidv4()}-${fileName}`;
 
     const file = bucket.file(fileKey);
     const [uploadUrl] = await file.getSignedUrl({
@@ -76,7 +77,7 @@ export const saveMetadata = async (req, res) => {
       me: req.user?._id,
       username: req.user?.username,
       type: "upload",
-      fileName: data.originalName,
+      fileName: originalName,
       requestId: newRequest._id,
       date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
         year: "numeric",
@@ -88,6 +89,31 @@ export const saveMetadata = async (req, res) => {
         timeZone: "Asia/Kolkata",
       }),
     });
+
+    const variables = {
+      username: req.user?.username,
+      fileName: originalName,
+      type: "upload",
+      status: "Pending",
+      requestDate: new Date(newRequest.createdAt).toLocaleString("en-IN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      }),
+    };
+
+    if (req.user?.email) {
+      await sendEmail(
+        req.user?.email,
+        "We've Recieved Your Upload Request",
+        "userFileRequest",
+        variables
+      );
+    }
 
     res.json({ success: true, file: fileObject });
   } catch (error) {
@@ -263,11 +289,36 @@ export const generateDownloadRequest = async (req, res) => {
       request: newRequest._id,
     });
 
+    const variables = {
+      username: req.user?.username,
+      fileName: file?.originalName,
+      type: "download",
+      status: "Pending",
+      requestDate: new Date(newRequest.createdAt).toLocaleString("en-IN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      }),
+    };
+
+    if (req.user?.email) {
+      await sendEmail(
+        req.user?.email,
+        "We've Recieved Your Download Request",
+        "userFileRequest",
+        variables
+      );
+    }
+
     await sendAdminEmails("User Requested to Download a File.", "fileRequest", {
       me: req.user?._id,
       username: req.user?.username,
       type: "download",
-      fileName: file.originalName,
+      fileName: file?.originalName,
       requestId: newRequest._id,
       date: new Date(newRequest.createdAt).toLocaleString("en-IN", {
         year: "numeric",
